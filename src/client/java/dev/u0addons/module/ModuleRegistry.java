@@ -17,10 +17,15 @@ public final class ModuleRegistry {
     }
 
     public ModuleRegistry(ConfigStore config) {
+        this(config, null);
+    }
+
+    public ModuleRegistry(ConfigStore config, Feature puzzle) {
         this.config = config;
         for (String id : config.get("ui.favorites","").split(",")) if (!id.isBlank()) favorites.add(id);
         register("mask","Current Mask","装备","显示自己的头盔图标和名称，空槽时隐藏。",new CurrentMask(config));
-        placeholder("puzzle","Puzzle Skipped","提示是否跳过水房");
+        if (puzzle == null) register("puzzle","Puzzle Skipped","地牢","水房提醒 · 需要 NA 1.3.7（26.3）",null);
+        else register("puzzle","Puzzle Skipped","地牢","水房跳过提醒 · 仅本地聊天",puzzle);
         placeholder("py","PY Helper","紫柱最高点与站位提示");
         placeholder("healer","Healer M7R","M7 P3 治疗职业任务");
         placeholder("storm","Storm Leap","Storm 阶段法师 Leap 提醒");
@@ -33,7 +38,7 @@ public final class ModuleRegistry {
 
     private void register(String id,String name,String category,String description,Feature feature) {
         var entry = new Entry(id,name,category,description,feature,
-            feature == null ? null : Setting.toggle(config,id+".enabled","启用",true));
+            feature == null ? null : Setting.toggle(config,id+".enabled","启用",feature.enabledByDefault()));
         if (entries.putIfAbsent(id,entry)!=null) throw new IllegalArgumentException(id);
         if (entry.active()) feature.start();
     }
@@ -61,6 +66,10 @@ public final class ModuleRegistry {
 
     public boolean active(HudWidget widget) {
         return entries.values().stream().anyMatch(e -> e.active() && e.feature().widgets().contains(widget));
+    }
+
+    public void tick() {
+        for (var entry : entries.values()) if (entry.active()) entry.feature().tick();
     }
 
     public void clearWorld() {

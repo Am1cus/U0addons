@@ -106,7 +106,7 @@ public final class HudMenuScreen extends Panel {
         listStart=Math.clamp(listStart,0,Math.max(0,results.size()-listRows));
         for (int i=0;i<Math.min(results.size()-listStart,listRows);i++) {
             var entry=results.get(i+listStart);
-            String suffix=entry.available()?(entry.active()?"  ●":"  关"):"  占位";
+            String suffix=entry.available()?(entry.active()?"  ●":"  关"):entry.id().equals("puzzle")?"  缺 NA":"  占位";
             button(lx,top+44+i*21,lw,19,entry.name()+suffix,entry==selected,()->{
                 selected=entry;
                 popup=null;
@@ -156,7 +156,10 @@ public final class HudMenuScreen extends Panel {
             control(settings.get(i+settingStart),start+i*spacing);
     }
 
-    private int previewHeight() { return Math.clamp(h-188,0,72); }
+    private int previewHeight() {
+        if (selected != null && selected.available() && selected.feature().widgets().isEmpty()) return 0;
+        return Math.clamp(h-188,0,72);
+    }
 
     @SuppressWarnings("unchecked")
     private void control(Setting<?> setting,int cy) {
@@ -224,7 +227,7 @@ public final class HudMenuScreen extends Panel {
         g.fill(x,y,x+w,y+h,BASE);
         g.outline(x,y,w,h,LINE);
         text(g,"U0addons",x+9,y+10,MINT);
-        text(g,"0.2.0",x+63,y+10,DIM);
+        text(g,"0.3.0",x+63,y+10,DIM);
         g.fill(x+1,y+1,x+3,y+26,MINT);
         g.fill(x+1,y+27,x+w-1,y+28,LINE);
         if (!compact) g.fill(x+left,y+28,x+left+1,y+h-18,LINE);

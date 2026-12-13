@@ -7,6 +7,7 @@
   "entrypoints": {
     "client": ["dev.u0addons.U0addonsClient"]
   },
+  "suggests": { "noammaddons": "1.3.7" },
   "depends": {
     "fabricloader": ">=0.20.1",
     "fabric-api": ">=0.165.0",

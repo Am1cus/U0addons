@@ -22,3 +22,12 @@
 - 源码及素材许可、版权声明、NOTICE 和分发义务：
 - 本地改动与新增依赖：
 - 审查记录链接、结论和日期：
+
+## 0.3.0 可选运行依赖
+
+[Noamm9 / NoammAddons 1.3.7](https://github.com/Noamm9/NoammAddons/releases/tag/1.3.7)，[CC0-1.0](https://github.com/Noamm9/NoammAddons/blob/8c11e4f0d6e33fe12cec7bbc55f852c343d69df8/LICENSE)。2026-12-13 核对 26.3 两个官方构建的接口及附件摘要。编译使用 clientCompileOnly，运行时由玩家单独安装 NA 及其依赖 Fabric Language Kotlin。未移植代码、数据或素材，不嵌入其 JAR。见[接口来源](docs/0.3.0/research.md)与[正式验收](docs/0.3.0/verification.md)。
+
+| 附件 | SHA-256 |
+| --- | --- |
+| NoammAddons-1.3.7-26.3-legit.jar | `708687918b14a46ad6673af45f375d2f3ee31c3abed4995ab6287272841c5d62` |
+| NoammAddons-1.3.7-26.3-cheat.jar | `0b70e1d24b5e8ff5a9dada68920cd633988e523ccb855673b8180dce95bd844b` |

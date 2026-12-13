@@ -3,6 +3,7 @@ package dev.u0addons;
 import dev.u0addons.config.ConfigStore;
 import dev.u0addons.hud.HudEditorScreen;
 import dev.u0addons.module.ModuleRegistry;
+import dev.u0addons.puzzle.NaPuzzleFeature;
 import dev.u0addons.ui.HudMenuScreen;
 import net.fabricmc.loader.api.FabricLoader;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
@@ -21,8 +22,11 @@ public final class U0addonsClient implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
-        var config = new ConfigStore(FabricLoader.getInstance().getConfigDir().resolve("u0addons-hud.properties"));
-        var modules = new ModuleRegistry(config);
+        var loader = FabricLoader.getInstance();
+        var config = new ConfigStore(loader.getConfigDir().resolve("u0addons-hud.properties"));
+        String na = loader.getModContainer("noammaddons")
+            .map(mod -> mod.getMetadata().getVersion().getFriendlyString()).orElse("");
+        var modules = new ModuleRegistry(config, NaPuzzleFeature.create(config, na));
         HudElementRegistry.attachElementAfter(VanillaHudElements.ARMOR_BAR,
             Identifier.fromNamespaceAndPath("u0addons", "hud"), (graphics, delta) -> {
                 var client = Minecraft.getInstance();
@@ -41,6 +45,7 @@ public final class U0addonsClient implements ClientModInitializer {
                 modules.clearWorld();
                 world = client.level;
             }
+            if (client.player != null) modules.tick();
             while (menu.consumeClick()) {
                 if (client.player != null && client.gui.screen() == null && client.gui.overlay() == null) {
                     client.gui.setScreen(new HudMenuScreen(menu, modules));

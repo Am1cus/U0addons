@@ -1,0 +1,27 @@
+# D 是入口，F 是岔路，W 是水房
+path D F A B W
+path F C
+start W D
+state W OPEN
+state A WHITE
+state B GREEN
+state C OPEN
+
+# 玩家甲原路返回。另一条分支 C 未清。
+at 0 甲 F
+at 100 甲 A
+at 200 甲 B
+at 300 甲 A
+at 400 甲 F
+at 500 甲 C
+
+# 玩家乙在水房停留恰好 5000 毫秒
+at 600 乙 B
+at 700 乙 W
+at 5700 乙 B
+
+# 玩家丙中途失联，不计时
+at 6000 丙 B
+at 6100 丙 W
+gap 丙
+at 12000 丙 B

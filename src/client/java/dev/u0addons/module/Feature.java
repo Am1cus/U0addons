@@ -7,7 +7,9 @@ import java.util.List;
 public interface Feature {
     List<Setting<?>> settings();
     List<HudWidget> widgets();
+    default boolean enabledByDefault() { return false; }
     default void start() {}
+    default void tick() {}
     default void stop() {}
     default void clearWorld() {}
 }

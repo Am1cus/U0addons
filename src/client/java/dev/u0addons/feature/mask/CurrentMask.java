@@ -13,6 +13,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
 public final class CurrentMask implements Feature, HudWidget {
+    public boolean enabledByDefault() { return true; }
     private final HudLayout layout;
     private final Setting<String> mode, color;
     private final Setting<Boolean> background;

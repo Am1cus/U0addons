@@ -12,12 +12,34 @@ public final class ModelCheck {
     }
 
     public static void main(String[] args) throws Exception {
+        dev.u0addons.puzzle.PuzzleChecks.run();
         Path dir=Files.createTempDirectory("u0-config-");
         Path file=dir.resolve("layout.properties");
         try {
             Files.writeString(file,"mask.x=NaN\nmask.y=0.7\nmask.percent=123\nmask.enabled=false\nfuture=keep\n");
             var config=new ConfigStore(file);
             var modules=new ModuleRegistry(config);
+            var isolated = new ConfigStore(dir.resolve("dev.properties"));
+            class TestFeature implements dev.u0addons.module.Feature {
+                int ticks, starts, stops, resets;
+                public List<dev.u0addons.config.Setting<?>> settings() { return List.of(); }
+                public List<dev.u0addons.hud.HudWidget> widgets() { return List.of(); }
+                public void tick() { ticks++; }
+                public void start() { starts++; }
+                public void stop() { stops++; }
+                public void clearWorld() { resets++; }
+            }
+            var feature = new TestFeature();
+            var dev = new ModuleRegistry(isolated, feature);
+            var puzzle = dev.entries().stream().filter(e -> e.id().equals("puzzle")).findFirst().orElseThrow();
+            dev.tick();
+            require(!puzzle.active() && feature.ticks==0 && dev.widgets().size()==1, "disabled on first use");
+            dev.toggle(puzzle);
+            dev.tick();
+            dev.clearWorld();
+            dev.toggle(puzzle);
+            dev.tick();
+            require(feature.starts==1 && feature.ticks==1 && feature.resets==1 && feature.stops==1,"tick lifecycle");
             var list=new ArrayList<>(modules.entries());
             Collections.reverse(list);
             var mask=list.stream().filter(e->e.id().equals("mask")).findFirst().orElseThrow();
@@ -56,6 +78,7 @@ public final class ModelCheck {
             require(!broken.save() && Files.readString(file).equals("bad=\\uZZZZ"),"damaged file");
             System.out.println("U0addons model checks passed");
         } finally {
+            Files.deleteIfExists(dir.resolve("dev.properties"));
             Files.deleteIfExists(file);
             Files.deleteIfExists(dir);
         }
