@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "u0addons",
+  "version": "${version}",
+  "name": "U0addons",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["dev.u0addons.U0addonsClient"]
+  },
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "fabric-api": ">=0.165.0",
+    "minecraft": "26.3",
+    "java": ">=25"
+  }
+}
