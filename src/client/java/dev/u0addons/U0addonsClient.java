@@ -1,5 +1,10 @@
 package dev.u0addons;
 
+import dev.u0addons.config.ConfigStore;
+import dev.u0addons.hud.HudEditorScreen;
+import dev.u0addons.module.ModuleRegistry;
+import dev.u0addons.ui.HudMenuScreen;
+import net.fabricmc.loader.api.FabricLoader;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.minecraft.client.Minecraft;
@@ -12,14 +17,19 @@ import com.mojang.blaze3d.platform.InputConstants;
 import org.slf4j.LoggerFactory;
 
 public final class U0addonsClient implements ClientModInitializer {
+    private net.minecraft.client.multiplayer.ClientLevel world;
+
     @Override
     public void onInitializeClient() {
-        HudLayout.load();
+        var config = new ConfigStore(FabricLoader.getInstance().getConfigDir().resolve("u0addons-hud.properties"));
+        var modules = new ModuleRegistry(config);
         HudElementRegistry.attachElementAfter(VanillaHudElements.ARMOR_BAR,
             Identifier.fromNamespaceAndPath("u0addons", "hud"), (graphics, delta) -> {
                 var client = Minecraft.getInstance();
                 if (client.player == null || client.gui.hud.isHidden() || client.gui.screen() instanceof HudEditorScreen) return;
-                for (var widget : HudLayout.ALL) widget.draw(graphics, false);
+                for (var entry : modules.entries()) {
+                    if (entry.active()) for (var widget : entry.feature().widgets()) widget.draw(graphics, false);
+                }
             });
 
         var category = KeyMapping.Category.register(Identifier.fromNamespaceAndPath("u0addons", "general"));
@@ -27,9 +37,13 @@ public final class U0addonsClient implements ClientModInitializer {
                 new KeyMapping("key.u0addons.menu", InputConstants.KEY_U, category));
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            if (world != client.level) {
+                modules.clearWorld();
+                world = client.level;
+            }
             while (menu.consumeClick()) {
                 if (client.player != null && client.gui.screen() == null && client.gui.overlay() == null) {
-                    client.gui.setScreen(new HudMenuScreen(menu));
+                    client.gui.setScreen(new HudMenuScreen(menu, modules));
                 }
             }
         });

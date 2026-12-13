@@ -1,0 +1,19 @@
+PROBE 1 world 360x240 1 minecraft:diamond_helmet 0 minecraft:air
+PROBE 2 world 360x240 1 minecraft:diamond_helmet 0 minecraft:air
+PROBE 3 HudMenuScreen 360x240 1 minecraft:diamond_helmet 0 minecraft:air
+PROBE 4 HudMenuScreen 360x240 1 minecraft:diamond_helmet 0 minecraft:air
+PROBE 5 HudMenuScreen 360x240 1 minecraft:diamond_helmet 0 minecraft:air
+PROBE 6 HudMenuScreen 360x240 1 minecraft:diamond_helmet 0 minecraft:air
+PROBE 7 HudMenuScreen 360x240 1 minecraft:diamond_helmet 0 minecraft:air
+CURSOR mas 2
+PROBE 8 HudMenuScreen 360x240 1 minecraft:diamond_helmet 0 minecraft:air
+PROBE 9 HudMenuScreen 360x240 1 minecraft:diamond_helmet 0 minecraft:air
+PROBE 10 BackgroundScreen 360x240 1 minecraft:diamond_helmet 0 minecraft:air
+PROBE 11 BackgroundScreen 360x240 1 minecraft:diamond_helmet 0 minecraft:air
+PROBE 12 BackgroundScreen 360x240 1 minecraft:diamond_helmet 0 minecraft:air
+PROBE 13 BackgroundScreen 360x240 1 minecraft:diamond_helmet 0 minecraft:air
+PROBE 14 HudMenuScreen 360x240 1 minecraft:diamond_helmet 0 minecraft:air
+PROBE 15 BackgroundScreen 360x240 1 minecraft:diamond_helmet 0 minecraft:air
+PROBE 16 BackgroundScreen 360x240 1 minecraft:diamond_helmet 0 minecraft:air
+PROBE 17 HudMenuScreen 360x240 1 minecraft:diamond_helmet 0 minecraft:air
+PROBE DONE

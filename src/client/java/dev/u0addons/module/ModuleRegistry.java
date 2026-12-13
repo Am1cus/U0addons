@@ -1,0 +1,69 @@
+package dev.u0addons.module;
+
+import dev.u0addons.config.*;
+import dev.u0addons.feature.mask.CurrentMask;
+import dev.u0addons.hud.HudWidget;
+import java.util.*;
+
+public final class ModuleRegistry {
+    public final ConfigStore config;
+    private final Map<String,Entry> entries = new LinkedHashMap<>();
+    private final Set<String> favorites = new LinkedHashSet<>();
+
+    public record Entry(String id,String name,String category,String description,
+                        Feature feature,Setting<Boolean> enabled) {
+        public boolean active() { return feature != null && enabled.get(); }
+        public boolean available() { return feature != null; }
+    }
+
+    public ModuleRegistry(ConfigStore config) {
+        this.config = config;
+        for (String id : config.get("ui.favorites","").split(",")) if (!id.isBlank()) favorites.add(id);
+        register("mask","Current Mask","装备","显示自己的头盔图标和名称，空槽时隐藏。",new CurrentMask(config));
+        placeholder("puzzle","Puzzle Skipped","提示是否跳过水房");
+        placeholder("py","PY Helper","紫柱最高点与站位提示");
+        placeholder("healer","Healer M7R","M7 P3 治疗职业任务");
+        placeholder("storm","Storm Leap","Storm 阶段法师 Leap 提醒");
+        placeholder("iroha","P5 Iroha","P5 凋零王伊吕波外观");
+    }
+
+    private void placeholder(String id,String name,String description) {
+        register(id,name,"地牢",description+" · 仅占位，尚未实现",null);
+    }
+
+    private void register(String id,String name,String category,String description,Feature feature) {
+        var entry = new Entry(id,name,category,description,feature,
+            feature == null ? null : Setting.toggle(config,id+".enabled","启用",true));
+        if (entries.putIfAbsent(id,entry)!=null) throw new IllegalArgumentException(id);
+        if (entry.active()) feature.start();
+    }
+
+    public Collection<Entry> entries() { return Collections.unmodifiableCollection(entries.values()); }
+    public boolean favorite(Entry entry) { return favorites.contains(entry.id()); }
+    public void star(Entry entry) {
+        if (!favorites.remove(entry.id())) favorites.add(entry.id());
+        config.put("ui.favorites",String.join(",",favorites));
+        config.save();
+    }
+
+    public void toggle(Entry entry) {
+        if (!entry.available()) return;
+        entry.enabled().set(!entry.active());
+        if (entry.active()) entry.feature().start();
+        else entry.feature().stop();
+        config.save();
+    }
+
+    public List<HudWidget> widgets() {
+        return entries.values().stream().filter(Entry::available)
+            .flatMap(e -> e.feature().widgets().stream()).toList();
+    }
+
+    public boolean active(HudWidget widget) {
+        return entries.values().stream().anyMatch(e -> e.active() && e.feature().widgets().contains(widget));
+    }
+
+    public void clearWorld() {
+        for (var entry : entries.values()) if (entry.active()) entry.feature().clearWorld();
+    }
+}

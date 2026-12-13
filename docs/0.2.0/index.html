@@ -1,0 +1,1115 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>U0addons · 0.2.0 交互原型</title
+  ><link rel="icon" href="data:," />
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #141a2a;
+      color: #eff4ff;
+      font:
+        15px system-ui,
+        "PingFang SC",
+        sans-serif;
+      --a: #65e4cd;
+      --line: #2a3446;
+      --dim: #a0aec3;
+      color-scheme: dark;
+    }
+    canvas,
+    #editor {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      image-rendering: pixelated;
+    }
+    canvas {
+      z-index: -2;
+    }
+    body:before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background: #090e2380;
+      z-index: -1;
+    }
+    [hidden] {
+      display: none !important;
+    }
+    button,
+    input,
+    select {
+      font: inherit;
+      color: inherit;
+    }
+    button,
+    select,
+    input[type="range"],
+    input[type="color"] {
+      cursor: pointer;
+    }
+    button {
+      background: none;
+      border: 0;
+      border-radius: 7px;
+      padding: 8px 11px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    button:hover {
+      background: #ffffff10;
+      color: white;
+    }
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible {
+      outline: 2px solid var(--a);
+    }
+    svg {
+      width: 19px;
+      height: 19px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.7;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex: none;
+    }
+    main {
+      width: min(930px, 96vw);
+      height: min(640px, 94dvh);
+      position: fixed;
+      inset: 0;
+      margin: auto;
+      display: grid;
+      grid-template: 68px 1fr 44px / 278px 1fr;
+      border: 1px solid #495269;
+      background: #111824fa;
+      border-radius: 17px;
+      box-shadow: 0 32px 90px #04071499;
+      overflow: hidden;
+    }
+    header,
+    footer,
+    .row,
+    .title,
+    .tools,
+    .hud,
+    .bar,
+    .search {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    header,
+    footer {
+      grid-column: 1/-1;
+      padding: 0 22px;
+    }
+    header {
+      border-bottom: 1px solid var(--line);
+      background: #151e2c;
+    }
+    header strong {
+      font-size: 22px;
+      letter-spacing: -0.7px;
+    }
+    header strong b {
+      color: var(--a);
+    }
+    header svg.logo {
+      height: 32px;
+      width: 32px;
+      color: var(--a);
+    }
+    small,
+    footer,
+    .muted,
+    p,
+    .group {
+      color: var(--dim);
+      font-size: 13px;
+    }
+    small,
+    kbd,
+    output {
+      font-family: ui-monospace, monospace;
+    }
+    kbd {
+      border: 1px solid #425068;
+      border-radius: 4px;
+      padding: 1px 5px;
+      background: #1b2536;
+    }
+    footer {
+      border-top: 1px solid var(--line);
+      gap: 7px;
+    }
+    .push {
+      margin-left: auto;
+    }
+    .primary,
+    .primary:hover {
+      background: var(--a);
+      color: #0b2728;
+      font-weight: 650;
+      padding: 9px 15px;
+    }
+    .primary:hover {
+      filter: brightness(1.1);
+    }
+    aside,
+    article {
+      min-height: 0;
+      overflow: auto;
+    }
+    aside {
+      border-right: 1px solid var(--line);
+      padding: 20px 15px;
+      background: #0d1421aa;
+    }
+    .search,
+    select,
+    .color {
+      background: #1c2738;
+      border: 1px solid #354258;
+      border-radius: 7px;
+      padding: 9px 11px;
+      font-size: 14px;
+    }
+    .search {
+      color: var(--dim);
+      gap: 7px;
+    }
+    .search input {
+      background: none;
+      border: 0;
+      width: 100%;
+      min-width: 0;
+      color: white;
+      outline: none;
+    }
+    .search:focus-within {
+      border-color: var(--a);
+    }
+    .tools {
+      gap: 4px;
+      margin: 12px 0 18px;
+    }
+    .tools button {
+      font-size: 13px;
+      color: var(--dim);
+      padding: 7px 4px;
+      flex: 1;
+      white-space: nowrap;
+      gap: 4px;
+    }
+    .tools svg {
+      width: 15px;
+    }
+    .tools button.active,
+    .selected {
+      background: #183939;
+      color: var(--a);
+    }
+    .group {
+      display: flex;
+      justify-content: space-between;
+      margin: 18px 9px 7px;
+      font-size: 12px;
+      letter-spacing: 1px;
+    }
+    .item {
+      width: 100%;
+      height: 46px;
+      justify-content: start;
+      gap: 12px;
+      font-weight: 520;
+    }
+    .item svg {
+      color: #93a5be;
+    }
+    .selected svg,
+    .accent,
+    output {
+      color: var(--a);
+    }
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 100%;
+      background: var(--a);
+      box-shadow: 0 0 9px #65e4cd55;
+    }
+    .tag {
+      font-size: 12px;
+      color: #9ba8bc;
+    }
+    article {
+      padding: 24px 30px;
+      background: #141d2bef;
+    }
+    h1 {
+      font-size: 25px;
+      letter-spacing: -0.5px;
+      margin: 0;
+    }
+    p {
+      margin: 4px 0 19px;
+      line-height: 1.6;
+      font-size: 14px;
+    }
+    .title button {
+      color: var(--dim);
+      padding: 7px;
+    }
+    .fav svg {
+      fill: #ffcf77;
+      color: #ffcf77;
+    }
+    .switch {
+      width: 42px;
+      height: 24px;
+      background: #49556a;
+      border-radius: 20px;
+      padding: 3px;
+      justify-content: start;
+    }
+    .switch:before {
+      content: "";
+      background: white;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+    }
+    .switch[aria-checked="true"] {
+      background: var(--a);
+      justify-content: end;
+    }
+    .switch[aria-checked="true"]:before {
+      background: #0e2b31;
+    }
+    .preview {
+      height: 135px;
+      position: relative;
+      display: grid;
+      place-items: center;
+      border-radius: 9px;
+      overflow: hidden;
+      background-size: cover;
+      background-position: center 51%;
+      image-rendering: pixelated;
+      isolation: isolate;
+    }
+    .preview:before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: #121a3355;
+      z-index: -1;
+    }
+    .preview small {
+      position: absolute;
+      top: 10px;
+      left: 12px;
+      color: white;
+      text-shadow: 0 1px 4px black;
+      font: 12px system-ui;
+    }
+    .hud {
+      background: #101925d4;
+      border-left: 3px solid var(--c);
+      padding: 7px 15px 7px 10px;
+      gap: 10px;
+      white-space: nowrap;
+      width: max-content;
+      font: bold 16px monospace;
+      text-shadow: 2px 2px #332348;
+      color: #ffc45d;
+      transform: scale(var(--s));
+    }
+    .hud svg {
+      width: 32px;
+      height: 32px;
+      stroke: none;
+    }
+    .bar {
+      margin: 17px 0 3px;
+      font-size: 14px;
+      font-weight: bold;
+    }
+    .bar button {
+      font-weight: 400;
+      font-size: 13px;
+      color: var(--dim);
+      padding-right: 0;
+    }
+    .bar svg {
+      width: 15px;
+    }
+    .row {
+      min-height: 54px;
+      border-top: 1px solid var(--line);
+      font-size: 14px;
+      justify-content: space-between;
+    }
+    select,
+    .color {
+      padding: 6px 9px;
+      min-width: 146px;
+    }
+    .color {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      font: 14px monospace;
+      cursor: pointer;
+    }
+    input[type="color"] {
+      width: 27px;
+      height: 20px;
+      padding: 0;
+      border: 0;
+      background: none;
+    }
+    input[type="color"]::-webkit-color-swatch-wrapper {
+      padding: 0;
+    }
+    input[type="color"]::-webkit-color-swatch {
+      border: none;
+      border-radius: 4px;
+    }
+    input[type="range"] {
+      width: 36%;
+      accent-color: var(--a);
+    }
+    output {
+      width: 42px;
+      text-align: right;
+    }
+    #editor {
+      background:
+        linear-gradient(#ffffff0c 1px, transparent 1px),
+        linear-gradient(90deg, #ffffff0c 1px, transparent 1px);
+      background-size: 32px 32px;
+    }
+    #piece {
+      position: absolute;
+      outline: 1px solid var(--a);
+      outline-offset: 3px;
+      cursor: move;
+      touch-action: none;
+      transform-origin: top left;
+    }
+    #tips,
+    #open {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #111824f5;
+      padding: 12px 18px;
+      border-radius: 10px;
+      justify-content: center;
+      width: max-content;
+      max-width: 95vw;
+      flex-wrap: wrap;
+      font-size: 14px;
+    }
+    #tips.up {
+      bottom: auto;
+      top: 20px;
+    }
+    #tips button {
+      border: 1px solid #455368;
+    }
+    #back {
+      display: none;
+    }
+    #wall {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background: #101826 center no-repeat;
+    }
+    #wall:after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: #060b18;
+      opacity: var(--shade);
+    }
+    body:has(#menu[hidden]) #wall {
+      display: none;
+    }
+    #menu:has(+ dialog[open]) {
+      visibility: hidden;
+    }
+    dialog {
+      width: min(390px, 94vw);
+      border: 1px solid #455368;
+      border-radius: 14px;
+      margin: auto 4vw auto auto;
+      padding: 22px;
+      background: #111a29f7;
+      color: inherit;
+    }
+    dialog::backdrop {
+      background: transparent;
+    }
+    dialog .tools {
+      margin: 12px 0 0;
+    }
+    #pick {
+      width: 100%;
+      background: #233446;
+      margin: 16px 0 8px;
+    }
+    #notice {
+      display: block;
+      overflow-wrap: anywhere;
+      margin-bottom: 16px;
+      font: 13px system-ui;
+    }
+    #shade {
+      width: 48%;
+    }
+    @media (max-width: 760px) {
+      dialog {
+        margin: auto auto 12px;
+      }
+      #appearance,
+      #closeMenu {
+        padding: 6px;
+      }
+      header .logo {
+        display: none;
+      }
+      header {
+        white-space: nowrap;
+      }
+      main {
+        grid-template: 56px 1fr 38px / 1fr;
+      }
+      article,
+      aside {
+        padding: 14px;
+      }
+      header,
+      footer {
+        padding: 0 10px;
+        gap: 6px;
+      }
+      header strong {
+        font-size: 18px;
+      }
+      header small,
+      .extra {
+        display: none;
+      }
+      #back {
+        display: flex;
+      }
+      main.detail aside,
+      main:not(.detail) article {
+        display: none;
+      }
+      h1 {
+        font-size: 20px;
+      }
+      .title {
+        gap: 6px;
+      }
+      .preview {
+        height: 120px;
+      }
+      .row {
+        min-height: 49px;
+      }
+      .primary {
+        font-size: 13px;
+        padding: 8px;
+      }
+      .tools button {
+        font-size: 14px;
+      }
+    }
+  </style>
+  <canvas id="sky" width="480" height="270"></canvas>
+  <div id="wall" hidden></div>
+  <main class="detail" id="menu">
+    <header>
+      <svg
+        class="logo"
+        viewBox="0 0 32 32"
+        style="stroke: none; fill: currentColor"
+      >
+        <path
+          d="M2 4h7v17h4v4h6v-4h4V4h7v20h-4v4h-5v3H11v-3H6v-4H2zM13 4h6v12h-6z"
+        /></svg
+      ><strong><b>U0</b>addons</strong><small>v0.2.0</small
+      ><button class="push" id="appearance" aria-label="菜单背景">
+        <svg viewBox="0 0 24 24">
+          <rect x="3" y="4" width="18" height="16" rx="2" />
+          <circle cx="9" cy="9" r="1.5" />
+          <path d="M3 17l5-5 4 4 4-6 5 7" /></svg
+        ><span class="extra">菜单背景</span></button
+      ><button class="primary" id="edit" data-i="layout">HUD 布局</button
+      ><button id="closeMenu" data-i="x" aria-label="关闭"></button>
+    </header>
+    <aside>
+      <label class="search" data-i="search"
+        ><input
+          type="search"
+          id="query"
+          placeholder="搜索功能…"
+          aria-label="搜索功能"
+        /><kbd>/</kbd></label
+      >
+      <div class="tools" id="tabs"></div>
+      <div id="list"></div>
+    </aside>
+    <article>
+      <button id="back">‹ 功能列表</button>
+      <div id="details"></div>
+    </article>
+    <footer>
+      <kbd>U</kbd> 打开菜单 <kbd>Esc</kbd> 返回<span class="push"
+        >交互原型 · <span id="status">仅浏览器保存</span></span
+      >
+    </footer>
+  </main>
+  <dialog id="appearanceDialog" aria-labelledby="bgTitle">
+    <div class="title">
+      <h1 id="bgTitle">菜单背景</h1>
+      <button
+        id="cancelBg"
+        class="push"
+        data-i="x"
+        aria-label="取消更改"
+      ></button>
+    </div>
+    <button id="pick">选择本地图片</button>
+    <input type="file" id="imageFile" accept="image/png,image/jpeg" hidden />
+    <small id="notice" role="status"></small>
+    <div class="row">
+      <label for="fit">图片适配</label
+      ><select id="fit">
+        <option value="cover">铺满裁切</option>
+        <option value="contain">完整显示</option>
+      </select>
+    </div>
+    <div class="row">
+      <label for="shade">背景暗度</label
+      ><input type="range" id="shade" min="0" max="90" step="5" /><output
+        id="darkPct"
+      ></output>
+    </div>
+    <p>只在菜单中显示。图片保存在本地浏览器。</p>
+    <div class="title">
+      <button id="clearBg" data-i="reset">恢复默认</button
+      ><button class="primary push" id="applyBg">应用</button>
+    </div>
+  </dialog>
+  <div id="editor" hidden>
+    <div id="piece" class="hud"></div>
+    <div id="tips" class="tools">
+      <b id="info"></b
+      ><span class="muted extra">拖动定位 · 滚轮缩放 · 右键重置</span
+      ><button id="minus">−</button><button id="plus">＋</button
+      ><button id="reset">重置</button
+      ><button class="primary" id="done">完成</button>
+    </div>
+  </div>
+  <button id="open" hidden>按 U 打开 U0addons</button>
+  <script>
+    const $ = (id) => document.getElementById(id),
+      ctx = $("sky").getContext("2d");
+    let seed = 45;
+    function rand() {
+      return (seed = (seed * 16807) % 2147483647) / 2147483647;
+    }
+    function rect(x, y, w, h, c) {
+      ctx.fillStyle = c;
+      ctx.fillRect(Math.floor(x), Math.floor(y), w, h);
+    }
+    let grad = ctx.createLinearGradient(0, 0, 0, 180);
+    ["#35467a", "#7974bb", "#d187ae", "#ffb489", "#ffe2aa"].forEach((c, i) =>
+      grad.addColorStop(i / 4, c),
+    );
+    rect(0, 0, 480, 270, grad);
+    for (let i = 0; i < 120; i++)
+      rect(rand() * 480, rand() * 85, 1, 1, "#fff9");
+    for (let y = -17; y <= 17; y++) {
+      let r = Math.round(Math.sqrt(289 - y * y));
+      rect(351 - r, 107 + y, r * 2, 1, "#fff4c0");
+    }
+    for (let i = 0; i < 35; i++) {
+      let x = rand() * 480,
+        y = rand() * 124;
+      for (let j = 0; j < 5; j++)
+        rect(
+          x + rand() * 38,
+          y + rand() * 6,
+          8 + Math.floor(rand() * 44),
+          2,
+          "#ffcfbd40",
+        );
+    }
+    function tree(x, y, h, c) {
+      rect(x - 1, y - h, 2, h, c);
+      for (let j = 2; j < h * 0.88; j += 3) {
+        let w = (Math.floor(j * 0.25) % 5) + Math.floor(j * 0.14);
+        rect(x - w, y - h + j, 2 * w, 3, c);
+      }
+    }
+    ["#945f94", "#654e86", "#393e70", "#202949"].forEach((c, i) => {
+      let drift = 0;
+      for (let x = 0; x < 480; x += 2) {
+        drift = drift * 0.94 + rand() * 4 - 2;
+        let y =
+          119 +
+          i * 17 +
+          Math.sin(x * 0.04 + i * 3) * 10 +
+          Math.sin(0.088 * x + i) * 5 +
+          drift -
+          Math.pow(Math.abs(x - 285) / 285, 2) * 47;
+        y = Math.min(181, Math.floor(y / 2) * 2);
+        rect(x, y, 2, 187 - y, c);
+        if (i > 1 && rand() < 0.5) tree(x, y + 2, 5 + rand() * 13, c);
+      }
+    });
+    for (let j = 0; j < 83; j++) {
+      ctx.drawImage(
+        $("sky"),
+        0,
+        185 - j,
+        480,
+        1,
+        Math.floor(rand() * 6 - 3),
+        187 + j,
+        480,
+        1,
+      );
+      rect(0, 187 + j, 480, 1, "#4562a055");
+      for (let k = 0; k < 6; k++)
+        rect(rand() * 480, 187 + j, Math.floor(rand() * 15), 1, "#ffcbca33");
+    }
+    for (let x = 0; x < 480; x += 3) {
+      let y =
+        255 -
+        77 * Math.pow(Math.abs(x - 252) / 252, 3) +
+        Math.sin(x * 0.04) * 8;
+      rect(x, y, 3, 95, "#121c34");
+      if (rand() < 0.45)
+        tree(x, y + 5, 15 + rand() * (y < 225 ? 100 : 20), "#121c34");
+    }
+    const scene = $("sky").toDataURL(),
+      icons = {
+        layout: "M3 4h18v16H3zM9 4v16M9 11h12",
+        x: "M5 5l14 14M19 5L5 19",
+        search: "M17 10A7 7 0 1 1 3 10a7 7 0 1 1 14 0M15 15l6 6",
+        star: "M12 2l3 6.4 7 1-5 5 1.2 7-6.2-3.3-6.2 3.3 1.2-7-5-5 7-1z",
+        mask: "M3 18V9l4-5h10l4 5v9l-5 2v-7H8v7z",
+        puzzle: "M4 4h6a2 2 0 1 0 4 0h6v6a2 2 0 1 1 0 4v6H4v-6a2 2 0 1 0 0-4z",
+        gem: "M12 2l8 10-8 10-8-10zM12 2v20",
+        heart: "M12 21L3 12C-2 5 7 0 12 7c5-7 14-2 9 5z",
+        bolt: "M14 2L4 14h7l-1 8 10-13h-7z",
+        face: "M3 4h18v16H3zM8 9v2m8-2v2M9 15h6",
+        reset: "M4 11a8 8 0 1 1 1 6M4 5v6h6",
+      };
+    const icon = (i) =>
+      '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="' +
+      icons[i] +
+      '"/></svg>';
+    document
+      .querySelectorAll("[data-i]")
+      .forEach((e) => e.insertAdjacentHTML("afterbegin", icon(e.dataset.i)));
+    const entries = [
+      ["Current Mask", "mask", "装备 头盔 面具"],
+      ["Puzzle Skipped", "puzzle", "水房"],
+      ["PY Helper", "gem", "紫柱"],
+      ["Healer M7R", "heart", "治疗"],
+      ["Storm Leap", "bolt", "风暴"],
+      ["P5 Iroha", "face", "伊吕波"],
+    ];
+    const defaults = {
+        percent: 100,
+        color: "#65e4cd",
+        mode: "图标和名称",
+        bg: true,
+      },
+      base = { x: 0.03, y: 0.08, percent: 100 },
+      key = "u0-demo-02";
+    let s = { ...defaults, ...base, enabled: true, fav: [] },
+      tab = 0,
+      id = 0;
+    try {
+      Object.assign(s, JSON.parse(localStorage.getItem(key)));
+    } catch {}
+    function save() {
+      try {
+        localStorage.setItem(key, JSON.stringify(s));
+        $("status").textContent = "已保存到浏览器";
+      } catch {
+        $("status").textContent = "仅本页有效";
+      }
+    }
+    function render() {
+      let ids = entries
+        .map((_, i) => i)
+        .filter(
+          (i) =>
+            (!tab ||
+              (tab === 1
+                ? s.fav.includes(entries[i][1])
+                : tab === 2
+                  ? i === 0
+                  : i > 0)) &&
+            entries[i]
+              .join(" ")
+              .toLowerCase()
+              .includes($("query").value.trim().toLowerCase()),
+        );
+      if (!ids.includes(id)) id = ids[0];
+      $("tabs").innerHTML = ["全部", "收藏", "装备", "地牢"]
+        .map(
+          (v, i) =>
+            '<button class="' +
+            (tab === i ? "active" : "") +
+            '" onclick="tab=' +
+            i +
+            ';render()">' +
+            (i === 1 ? icon("star") : "") +
+            v +
+            "</button>",
+        )
+        .join("");
+      $("list").innerHTML =
+        ids
+          .map(
+            (i, n) =>
+              (i === 0 || n === 0 || !ids[n - 1]
+                ? '<div class="group">' + (i ? "地牢" : "装备 HUD") + "</div>"
+                : "") +
+              '<button class="item ' +
+              (i === id ? "selected" : "") +
+              '" onclick="id=' +
+              i +
+              ";render();$('menu').classList.add('detail')\">" +
+              icon(entries[i][1]) +
+              entries[i][0] +
+              '<span class="push ' +
+              (i ? "tag" : s.enabled ? "dot" : "tag") +
+              '">' +
+              (i ? "占位" : s.enabled ? "" : "已关闭") +
+              "</span></button>",
+          )
+          .join("") || "<p>没有匹配的功能</p>";
+      if (id == null) {
+        $("details").innerHTML =
+          "<p>" +
+          (tab === 1 && !s.fav.length
+            ? "点击功能名称旁的星标即可收藏。"
+            : "请尝试其他关键词或分类。") +
+          "</p>";
+        return;
+      }
+      $("details").innerHTML =
+        '<div class="title"><h1>' +
+        entries[id][0] +
+        '</h1><button aria-label="收藏功能" aria-pressed="' +
+        s.fav.includes(entries[id][1]) +
+        '" class="' +
+        (s.fav.includes(entries[id][1]) ? "fav" : "") +
+        '" onclick="favorite()">' +
+        icon("star") +
+        "</button>" +
+        (id ? "" : toggle("enabled", "启用 Current Mask")) +
+        "</div>" +
+        (id
+          ? "<p>地牢 · 菜单占位，暂无可用功能。</p>"
+          : '<p>显示自己佩戴的头盔图标和名称，空槽时自动隐藏。</p><div class="preview" id="sample"><small>样式预览</small><div class="hud" id="demo"></div></div><div class="bar">显示设置<button class="push" onclick="Object.assign(s,defaults);save();render()">' +
+            icon("reset") +
+            "恢复默认</button></div>");
+      if (id) return;
+      $("sample").style.backgroundImage = "url(" + scene + ")";
+      for (let [k, label, type, options] of [
+        ["mode", "显示内容", "select", ["图标和名称", "仅图标", "仅名称"]],
+        ["percent", "组件缩放", "range", [50, 200, 10]],
+        ["color", "强调色", "color"],
+        ["bg", "显示背景", "switch"],
+      ]) {
+        let control =
+          type === "switch"
+            ? toggle(k, label)
+            : type === "select"
+              ? '<select id="' +
+                k +
+                '">' +
+                options.map((o) => "<option>" + o + "</option>").join("") +
+                "</select>"
+              : type === "range"
+                ? '<input class="push" type="range" min="' +
+                  options[0] +
+                  '" max="' +
+                  options[1] +
+                  '" step="' +
+                  options[2] +
+                  '" id="' +
+                  k +
+                  '"><output id="pct"></output>'
+                : '<label class="color"><input aria-label="强调色" type="color" id="' +
+                  k +
+                  '"><span id="hex"></span></label>';
+        $("details").insertAdjacentHTML(
+          "beforeend",
+          '<div class="row"><label for="' +
+            k +
+            '">' +
+            label +
+            "</label>" +
+            control +
+            "</div>",
+        );
+        if (type !== "switch") {
+          let el = $(k);
+          el.value = s[k];
+          el.oninput = () => {
+            s[k] = type === "range" ? +el.value : el.value;
+            preview();
+            save();
+          };
+        }
+      }
+      preview();
+    }
+    function toggle(k, label) {
+      return (
+        '<button id="' +
+        k +
+        '" class="switch push" role="switch" aria-label="' +
+        label +
+        '" aria-checked="' +
+        s[k] +
+        '" onclick="s[\'' +
+        k +
+        "']=!s['" +
+        k +
+        "'];save();render()\"></button>"
+      );
+    }
+    function favorite() {
+      s.fav = s.fav.includes(entries[id][1])
+        ? s.fav.filter((i) => i !== entries[id][1])
+        : [...s.fav, entries[id][1]];
+      save();
+      render();
+    }
+    function paint(e, w) {
+      e.innerHTML =
+        (s.mode === "仅名称"
+          ? ""
+          : '<svg viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="#152239" d="M1 4h2V2h10v2h2v10h-4v-4H5v4H1z"/><path fill="#2ab2b9" d="M2 5h2V3h8v2h2v8h-2V9H4v4H2z"/><path fill="#82f7e9" d="M4 3h7v2H4zM2 5h3v3H2z"/><path fill="#197381" d="M10 6h4v7h-2V9h-2z"/></svg>') +
+        (s.mode === "仅图标" ? "" : "Diamond Helmet");
+      e.style.setProperty("--c", s.color);
+      e.style.background = s.bg ? "" : "transparent";
+      e.style.setProperty(
+        "--s",
+        Math.min(s.percent / 100, (w - 12) / e.offsetWidth),
+      );
+    }
+    function preview() {
+      if (!$("demo")) return;
+      paint($("demo"), $("sample").clientWidth);
+      $("pct").value = s.percent + "%";
+      $("hex").textContent = s.color.toUpperCase();
+      $("sample").firstChild.textContent =
+        "样式预览" + (s.enabled ? "" : " · 已关闭");
+    }
+    const piece = $("piece"),
+      menu = $("menu"),
+      editor = $("editor");
+    let drag = null;
+    function layout() {
+      paint(piece, innerWidth);
+      let b = piece.getBoundingClientRect();
+      piece.style.left = Math.round(s.x * (innerWidth - b.width)) + "px";
+      piece.style.top = Math.round(s.y * (innerHeight - b.height)) + "px";
+      $("info").textContent =
+        "Current Mask · " + s.percent + "%" + (s.enabled ? "" : " · 已关闭");
+      $("tips").classList.toggle("up", s.y > 0.5);
+    }
+    $("edit").onclick = () => {
+      menu.hidden = true;
+      editor.hidden = false;
+      layout();
+    };
+    $("done").onclick = () => {
+      drag = null;
+      save();
+      editor.hidden = true;
+      menu.hidden = false;
+      render();
+    };
+    piece.onpointerdown = (e) => {
+      if (!e.isPrimary || e.buttons !== 1) return;
+      let b = piece.getBoundingClientRect();
+      drag = [e.clientX - b.left, e.clientY - b.top];
+      piece.setPointerCapture(e.pointerId);
+    };
+    const clamp = (v) => Math.min(1, Math.max(0, v));
+    piece.onpointermove = (e) => {
+      if (!drag) return;
+      let b = piece.getBoundingClientRect();
+      s.x = clamp((e.clientX - drag[0]) / (innerWidth - b.width));
+      s.y = clamp((e.clientY - drag[1]) / (innerHeight - b.height));
+      layout();
+    };
+    piece.onpointerup = piece.onpointercancel = () => (drag = null);
+    $("reset").onclick = () => {
+      Object.assign(s, base);
+      layout();
+    };
+    piece.oncontextmenu = (e) => {
+      e.preventDefault();
+      $("reset").click();
+    };
+    function zoom(d) {
+      s.percent = Math.max(50, Math.min(200, s.percent + d));
+      layout();
+    }
+    piece.onwheel = (e) => {
+      e.preventDefault();
+      if (!drag) zoom(-10 * Math.sign(e.deltaY));
+    };
+    $("plus").onclick = () => zoom(10);
+    $("minus").onclick = () => zoom(-10);
+    $("back").onclick = () => menu.classList.remove("detail");
+    $("query").oninput = render;
+    $("closeMenu").onclick = () => {
+      menu.hidden = true;
+      $("open").hidden = false;
+    };
+    $("open").onclick = () => {
+      menu.hidden = false;
+      $("open").hidden = true;
+      preview();
+    };
+    const panel = $("appearanceDialog"),
+      wall = $("wall"),
+      bgKey = "u0-menu-wall",
+      original = { url: "", name: "", fit: "cover", shade: 50 };
+    let current = { ...original },
+      draft;
+    try {
+      Object.assign(current, JSON.parse(localStorage.getItem(bgKey)));
+    } catch {}
+    function backdrop(bg) {
+      wall.hidden = !bg.url;
+      wall.style.backgroundImage = bg.url ? 'url("' + bg.url + '")' : "none";
+      wall.style.backgroundSize = bg.fit;
+      wall.style.setProperty("--shade", bg.shade / 100);
+    }
+    function refreshBg() {
+      $("notice").textContent = draft.name || "默认游戏画面 · 支持 PNG、JPG";
+      $("fit").value = draft.fit;
+      $("shade").value = draft.shade;
+      $("darkPct").value = draft.shade + "%";
+      $("fit").disabled = $("shade").disabled = !draft.url;
+      backdrop(draft);
+    }
+    backdrop(current);
+    $("appearance").onclick = () => {
+      draft = { ...current };
+      refreshBg();
+      panel.showModal();
+    };
+    $("cancelBg").onclick = () => panel.close();
+    panel.onclose = () => {
+      draft = null;
+      backdrop(current);
+    };
+    $("fit").onchange = () => {
+      draft.fit = $("fit").value;
+      refreshBg();
+    };
+    $("shade").oninput = () => {
+      draft.shade = +$("shade").value;
+      refreshBg();
+    };
+    $("clearBg").onclick = () => {
+      draft = { ...original };
+      refreshBg();
+    };
+    $("pick").onclick = () => $("imageFile").click();
+    $("imageFile").onchange = async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      e.target.value = "";
+      const request = (draft = { ...draft });
+      const img = new Image();
+      img.src = URL.createObjectURL(file);
+      try {
+        if (!["image/jpeg", "image/png"].includes(file.type)) throw Error();
+        await img.decode();
+        if (draft !== request) return;
+        const c = document.createElement("canvas"),
+          scale = Math.min(1, 1920 / Math.max(img.width, img.height));
+        c.width = Math.max(1, Math.round(img.width * scale));
+        c.height = Math.max(1, Math.round(img.height * scale));
+        const g = c.getContext("2d");
+        g.fillStyle = "#101826";
+        g.fillRect(0, 0, c.width, c.height);
+        g.drawImage(img, 0, 0, c.width, c.height);
+        draft.url = c.toDataURL("image/jpeg", 0.88);
+        draft.name = file.name;
+        refreshBg();
+      } catch {
+        if (draft === request)
+          $("notice").textContent = "无法读取图片，请选择 PNG 或 JPG。";
+      } finally {
+        URL.revokeObjectURL(img.src);
+      }
+    };
+    $("applyBg").onclick = () => {
+      try {
+        if (draft.url) localStorage.setItem(bgKey, JSON.stringify(draft));
+        else localStorage.removeItem(bgKey);
+      } catch {
+        $("notice").textContent =
+          "保存失败，请检查浏览器存储空间或使用较小图片。";
+        return;
+      }
+      current = draft;
+      panel.close();
+    };
+    onkeydown = (e) => {
+      if (panel.open) return;
+      if (e.key === "Escape") {
+        e.preventDefault();
+        if (!editor.hidden) $("done").click();
+        else if ($("query").value) {
+          $("query").value = "";
+          render();
+        } else if (!menu.hidden) $("closeMenu").click();
+      } else if (!menu.hidden && e.key === "/" && e.target !== $("query")) {
+        e.preventDefault();
+        $("back").click();
+        $("query").focus();
+      } else if (!$("open").hidden && e.key.toLowerCase() === "u")
+        $("open").click();
+    };
+    onresize = () => (editor.hidden ? preview() : layout());
+    render();
+  </script>
+</html>
