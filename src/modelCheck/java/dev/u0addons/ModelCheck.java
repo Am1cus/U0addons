@@ -14,6 +14,12 @@ public final class ModelCheck {
 
     public static void main(String[] args) throws Exception {
         dev.u0addons.puzzle.PuzzleChecks.run();
+        require(SkyBlock.matches("mc.hypixel.net:25565",null,"§aSKYBLOCK",()->false),"direct");
+        require(SkyBlock.matches("relay.example","Hypixel BungeeCord","SKYBLOCK CO-OP",()->false),"relay brand");
+        require(SkyBlock.matches("relay.example:25565",null,"SKYBLOCK",()->true),"relay pack");
+        require(!SkyBlock.matches("relay.example","Hypixel BungeeCord","BED WARS",()->true),"leave SkyBlock");
+        require(!SkyBlock.matches("fakehypixel.net",null,"SKYBLOCK",()->false),"unrelated server");
+        require(!SkyBlock.matches("mc.hypixel.net",null,"SKYBLOCKERS",()->true),"wrong mode");
         String line="§61,605/1305❤     §a270§a❈ Defense     §b548/548✎ §3200ʬ";
         require(Stats.HEALTH.parse(line).equals(new Stats.Value(1305,1305,300)),"absorption");
         require(Stats.DEFENSE.parse(line).value()==270,"defense");

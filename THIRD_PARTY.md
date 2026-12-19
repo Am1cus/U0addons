@@ -59,3 +59,7 @@
 - [sprites/bars/icons/speed.png](https://github.com/SkyblockerMod/Skyblocker/blob/67c8eccaa6a63a6712470ea4f3626f93e45ec2b3/src/main/resources/assets/skyblocker/textures/gui/sprites/bars/icons/speed.png)
 
 本地测试包配套 build/distributions 下的 sources.zip，含修改源码、资源、构建文件和 Wrapper。使用 Java 25 执行 `./gradlew clean build` 可重建。保留对移植部分的修改、替换及调试权利。U0addons 整体许可尚未确定，公开分发前需核实组合许可、可重新构建及对应源码提供方式。审查见 ISSUES.md 的 U0-017、U0-018。
+
+### U0-020 中转连接修复
+
+2026-12-19 对照同一版本 [Utils.isConnectedToHypixel](https://github.com/SkyblockerMod/Skyblocker/blob/67c8eccaa6a63a6712470ea4f3626f93e45ec2b3/src/main/java/de/hysky/skyblocker/utils/Utils.java#L341-L345) 的服务器品牌判断。SkyBlock.java 另检查当前侧栏和资源管理器中属性图标是否存在，不复制服务器资源包、不新增通信或依赖。
