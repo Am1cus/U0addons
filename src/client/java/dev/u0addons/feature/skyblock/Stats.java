@@ -6,8 +6,8 @@ import java.util.regex.Pattern;
 
 public enum Stats {
     HEALTH("Health","生命", "([0-9,]+)/([0-9,]+)[❤\uE010]", "#FF0000","#FF5555","#FFDC00", 830,1000),
-    MANA("Mana","魔力", "([0-9,]+)/([0-9,]+)[✎\uE003] *(?:([0-9,]+)[ʬ\uE017])?", "#00FFFF","#55FFFF","#B400FF", 350,500),
-    DEFENSE("Defense","防御", "([0-9,]+)[❈\uE008]", "#FFFFFF","#B9B9B9",null, 735,0),
+    MANA("Mana","魔力", "([0-9,]+)/([0-9,]+)[✎\uE003](?: *(?:Mana\\b|([0-9,]+)[ʬ\uE017]))?", "#00FFFF","#55FFFF","#B400FF", 350,500),
+    DEFENSE("Defense","防御", "([0-9,]+)[❈\uE008](?: +Defense\\b)?", "#FFFFFF","#B9B9B9",null, 735,0),
     SPEED("Speed","速度", "^ *Speed: *[✦\uE022]?([0-9,]+) *$", "#FFFFFF","#B9B9B9",null, 319,400);
 
     public final String title;

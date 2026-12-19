@@ -10,7 +10,7 @@ import java.util.*;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 public final class StatWidget implements Feature, HudWidget {
-    private final Stats stat;
+    final Stats stat;
     private final HudLayout layout;
     private final Setting<Boolean> anchor, max, overflow;
     private final Setting<Integer> width, speedScale;
@@ -68,7 +68,7 @@ public final class StatWidget implements Feature, HudWidget {
                 case DEFENSE -> mid+94;
                 case SPEED -> mid+144;
             };
-            int bottom=stat.extra!=null?75:5;
+            int bottom=stat.extra!=null?35:5;
             if (stat==Stats.SPEED && x+w>g.guiWidth()) {
                 x=mid+94;
                 bottom+=h+2;

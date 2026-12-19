@@ -144,3 +144,9 @@ U0-020 同批修复已通过[中转入口回归](docs/0.4.0/verification.md)。�
 ### 2026-12-19 · U0-020 入口复审 / 2e2ba31
 
 主审对照 Skyblocker 67c8ecc 的 [事件注册](https://github.com/SkyblockerMod/Skyblocker/blob/67c8eccaa6a63a6712470ea4f3626f93e45ec2b3/src/main/java/de/hysky/skyblocker/utils/Utils.java#L297-L306)和[位置处理](https://github.com/SkyblockerMod/Skyblocker/blob/67c8eccaa6a63a6712470ea4f3626f93e45ec2b3/src/main/java/de/hysky/skyblocker/utils/Utils.java#L516-L535)。网络识别与模式识别分开。上游 hm-api 订阅位置更新，以 serverType 判断 SKYBLOCK，mode 映射 garden。当前版本以侧栏和 Tab 判定，仍可能漏识别。实例日志有 hypixel-mod-api 1.0.2，不能据此认定它与上游 hm-api 接口相同或已订阅位置事件。先核实该依赖的事件与注册行为。本轮仅审查及更新约定，无运行代码变动，未验证重启后的实服画面。
+
+### 2026-12-19 · 89ae637 用户截图复核
+- U0-021 属性已绘制，但原版血条、饱食度和动作栏重复。FancyStatusBars 按层隐藏，StatusBarTracker 过滤消息。本次只替换绘制副本，保留未启用项、回血和技能提示。待验证。
+- U0-022 HudMenuScreen 只绘制左侧列表进度，右侧设置可滚动但无提示。补右侧进度与拖动，待验证。
+
+2026-12-19 同批修复后由待验证转为本地已解决。U0-020 接入可选只读事件并保留无 API 回退。U0-021 按 Health、Mana、Defense 独立替换，U0-022 增加右侧滚动提示、点击轨道和拖动。主审核对上游与安全意见，单人合成开关、状态切换及菜单拖动证据见[验收记录](docs/0.4.0/verification.md)。多模组实服及通信对照未测。

@@ -4,6 +4,7 @@ import dev.u0addons.config.ConfigStore;
 import dev.u0addons.feature.skyblock.*;
 import dev.u0addons.hud.HudLayout;
 import dev.u0addons.module.ModuleRegistry;
+import net.minecraft.network.chat.Component;
 import java.nio.file.*;
 import java.util.*;
 
@@ -29,6 +30,19 @@ public final class ModelCheck {
         require(Stats.HEALTH.parse("1/0❤")==null && Stats.MANA.parse("-50 Mana (AOTE)")==null,"invalid or cost");
         require(Stats.MANA.parse("125/500\uE003 10\uE017").overflow()==10,"resource pack");
         require(Stats.DEFENSE.parse("99999999999999❈")==null,"overflow input");
+        var all=EnumSet.of(Stats.HEALTH,Stats.MANA,Stats.DEFENSE);
+        require(StatusDisplay.filter(Component.literal(line),all)==null,"all replaced");
+        var shot=Component.literal("267/267❤     14❈ Defense     100/100✎ Mana");
+        require(StatusDisplay.filter(shot,all)==null,"reported screenshot");
+        require(StatusDisplay.filter(shot,Set.of())==shot,"all disabled");
+        require(StatusDisplay.filter(shot,Set.of(Stats.HEALTH,Stats.MANA)).getString().equals("14❈ Defense"),"independent defense");
+        var mixed=Component.literal("300/500❤+20▄     ").append(Component.literal("-25 Mana (Test)")
+            .withStyle(net.minecraft.ChatFormatting.AQUA)).append("     100/100✎ Mana");
+        var remaining=StatusDisplay.filter(mixed,all);
+        require(remaining.getString().equals("❤+20▄     -25 Mana (Test)"),"healing and skill");
+        require(remaining.toFlatList().stream().anyMatch(c->c.getString().contains("Test") && c.getStyle().getColor()!=null),"styled skill");
+        require(StatusDisplay.filter(Component.literal("1/0❤     1/2✎ Mana"),all).getString().equals("1/0❤"),"invalid fallback");
+        require(StatusDisplay.filter(Component.literal("267/267\uE010    14\uE008 Defense    100/100\uE003 Mana"),all)==null,"icon font");
         var plots=new HashSet<Integer>();
         for (int i=0;i<25;i++) {
             require(plots.add(GardenPlots.number(i)),"duplicate plot");

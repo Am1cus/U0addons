@@ -23,12 +23,14 @@ public final class JarCheck {
         try (var jar = new JarFile(java.nio.file.Path.of(location.toURI()).toFile())) {
             require(jar.getEntry("dev/u0addons/puzzle/NaPuzzleFeature.class") != null, "NA adapter missing");
             for (String file : java.util.List.of("u0addons.client.mixins.json",
+                    "dev/u0addons/mixin/OverlayDisplay.class","dev/u0addons/feature/skyblock/LocationFeed.class",
                     "dev/u0addons/mixin/HudAccess.class","dev/u0addons/mixin/TabAccess.class",
                     "assets/u0addons/textures/gui/garden_plots.png",
                     "assets/u0addons/textures/gui/sprites/bars/bar_fill.png.mcmeta",
                     "META-INF/skyblocker/NOTICE","META-INF/skyblocker/COPYING","META-INF/skyblocker/COPYING.LESSER"))
                 require(jar.getEntry(file)!=null,"missing "+file);
             require(jar.stream().noneMatch(e -> e.getName().startsWith("com/github/noamm9/") ||
+                e.getName().startsWith("net/hypixel/") ||
                 e.getName().endsWith(".jar") || e.getName().endsWith("Check.class")), "bundled dependency or test");
         }
         new U0addonsClient();

@@ -63,3 +63,9 @@
 ### U0-020 中转连接修复
 
 2026-12-19 对照同一版本 [Utils.isConnectedToHypixel](https://github.com/SkyblockerMod/Skyblocker/blob/67c8eccaa6a63a6712470ea4f3626f93e45ec2b3/src/main/java/de/hysky/skyblocker/utils/Utils.java#L341-L345) 的服务器品牌判断。SkyBlock.java 另检查当前侧栏和资源管理器中属性图标是否存在，不复制服务器资源包、不新增通信或依赖。
+
+### U0-020 / U0-021 位置与 HUD 去重
+
+2026-12-19 参考同一提交的 [位置事件](https://github.com/SkyblockerMod/Skyblocker/blob/67c8eccaa6a63a6712470ea4f3626f93e45ec2b3/src/main/java/de/hysky/skyblocker/utils/Utils.java#L297-L306)、[模式切换](https://github.com/SkyblockerMod/Skyblocker/blob/67c8eccaa6a63a6712470ea4f3626f93e45ec2b3/src/main/java/de/hysky/skyblocker/utils/Utils.java#L516-L535)、[原版层替换](https://github.com/SkyblockerMod/Skyblocker/blob/67c8eccaa6a63a6712470ea4f3626f93e45ec2b3/src/main/java/de/hysky/skyblocker/skyblock/fancybars/FancyStatusBars.java#L87-L124)和[动作栏分段](https://github.com/SkyblockerMod/Skyblocker/blob/67c8eccaa6a63a6712470ea4f3626f93e45ec2b3/src/main/java/de/hysky/skyblocker/skyblock/StatusBarTracker.java#L172-L227)。StatusDisplay 保留上游许可。OverlayDisplay 仅作用于渲染，不改写接收事件。
+
+LocationFeed 可选适配已安装的 [HypixelDev FabricModAPI](https://github.com/HypixelDev/FabricModAPI) 1.0.2+build.1+mc26.1，MIT。核对本机 skyblock-api 4.3.1 内嵌的 Fabric API 桥接包 SHA-256 为 `0cea593ef5ef7d8b5d0b6e9c215823a8bd14784419325fe226f0af44376aacdf`。仅注册本地回调，不主动订阅，不移植、下载或分发其代码和资源。

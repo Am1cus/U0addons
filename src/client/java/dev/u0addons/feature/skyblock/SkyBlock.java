@@ -20,6 +20,15 @@ public final class SkyBlock {
             || (brand!=null && brand.contains("Hypixel BungeeCord")) || hasStats.getAsBoolean();
     }
 
+    static boolean active(Minecraft client) {
+        if (client.player==null || client.level==null) return false;
+        return switch(LocationFeed.current()) {
+            case UNKNOWN -> sidebar(client)!=null;
+            case OTHER -> false;
+            case SKYBLOCK, GARDEN -> true;
+        };
+    }
+
     static Objective sidebar(Minecraft client) {
         var server=client.getCurrentServer();
         if (server==null || client.level==null || client.player==null) return null;
@@ -33,7 +42,7 @@ public final class SkyBlock {
 
     static Stats.Value read(Stats stat) {
         var client=Minecraft.getInstance();
-        if (sidebar(client)==null) return null;
+        if (!active(client)) return null;
         var hud=client.gui.hud;
         if (stat==Stats.SPEED) {
             var tab=hud.getTabList();

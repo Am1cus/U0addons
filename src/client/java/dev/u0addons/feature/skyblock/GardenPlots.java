@@ -52,8 +52,10 @@ public final class GardenPlots implements Feature {
     }
 
     private static String gardenArea(Minecraft client) {
+        var location=LocationFeed.current();
+        if (location!=LocationFeed.Area.UNKNOWN && location!=LocationFeed.Area.GARDEN) return null;
         var sidebar=SkyBlock.sidebar(client);
-        if (sidebar==null) return null;
+        if (sidebar==null) return location==LocationFeed.Area.GARDEN?"Garden":null;
         var scores=client.level.getScoreboard();
         var lines=scores.listPlayerScores(sidebar).stream().filter(e->!e.isHidden())
             .sorted(Comparator.comparingInt(PlayerScoreEntry::value).reversed()
@@ -64,7 +66,7 @@ public final class GardenPlots implements Feature {
             String text=ChatFormatting.stripFormatting(line.getString()).strip();
             if (text.startsWith("⏣") || text.startsWith("\uE067")) area=text.substring(1).strip();
         }
-        if (area.equals("The Garden") || area.equals("Garden") || area.startsWith("Plot - ")) return area;
+        if (location==LocationFeed.Area.GARDEN || area.equals("The Garden") || area.equals("Garden") || area.startsWith("Plot - ")) return area;
         var tab=client.gui.hud.getTabList();
         for (var row:((TabAccess)tab).u0addonsRows()) {
             String text=ChatFormatting.stripFormatting(tab.getNameForDisplay(row).getString()).strip();
