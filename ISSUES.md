@@ -140,3 +140,7 @@ ModuleRegistry.java 第 23 行仍为占位。DungeonListener.kt 第 277–304 �
 实服反馈五项均不显示。核实 HMCL 26.3-Fabric 加载的 JAR 与交付 SHA 一致，初始化成功，五项已开启。SkyBlock.sidebar 在中转地址下直接返回 null，早于侧栏、动作栏、Tab 和花园判定。上轮单人模拟绕过了该入口。计划保留侧栏条件，同时接受原版服务器品牌或已加载的 SkyBlock 资源包标识，补中转与离开模式用例。待验证。
 
 U0-020 同批修复已通过[中转入口回归](docs/0.4.0/verification.md)。本地分支误判已解决，实服显示待重启复核。未改用户配置，旧 JAR 备份在实例 u0addons-backups/0225603。
+
+### 2026-12-19 · U0-020 入口复审 / 2e2ba31
+
+主审对照 Skyblocker 67c8ecc 的 [事件注册](https://github.com/SkyblockerMod/Skyblocker/blob/67c8eccaa6a63a6712470ea4f3626f93e45ec2b3/src/main/java/de/hysky/skyblocker/utils/Utils.java#L297-L306)和[位置处理](https://github.com/SkyblockerMod/Skyblocker/blob/67c8eccaa6a63a6712470ea4f3626f93e45ec2b3/src/main/java/de/hysky/skyblocker/utils/Utils.java#L516-L535)。网络识别与模式识别分开。上游 hm-api 订阅位置更新，以 serverType 判断 SKYBLOCK，mode 映射 garden。当前版本以侧栏和 Tab 判定，仍可能漏识别。实例日志有 hypixel-mod-api 1.0.2，不能据此认定它与上游 hm-api 接口相同或已订阅位置事件。先核实该依赖的事件与注册行为。本轮仅审查及更新约定，无运行代码变动，未验证重启后的实服画面。
