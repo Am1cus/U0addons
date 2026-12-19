@@ -4,6 +4,7 @@
   "version": "${version}",
   "name": "U0addons",
   "environment": "client",
+  "mixins": ["u0addons.client.mixins.json"],
   "entrypoints": {
     "client": ["dev.u0addons.U0addonsClient"]
   },

@@ -2,6 +2,14 @@
 
 Minecraft 26.3 的 Fabric 客户端视觉模组，面向 Hypixel SkyBlock。安装时需同时安装 Fabric API 0.165.0+26.3。
 
+## 0.4.0-dev 本地测试
+
+按 U → 属性，分别启用 Health、Mana、Speed、Defense。按 U → 花园 → Garden Plots 开启地块面板。五项默认关闭，无需安装 Skyblocker。滚轮浏览设置，HUD 布局中拖动会解除快捷栏定位，右键重置。保留原版状态条和消息。
+
+- 仅识别 hypixel.net 及子域、SKYBLOCK 侧栏。生命、魔力和防御跟随动作栏，缺项即隐藏。速度使用 Tab 中的 Speed 行，无需按住 Tab。满条刻度默认 400，表示绘图比例，不代表角色上限。支持图标和文字位置、填充方向、颜色、宽度、缩放、生命与魔力上限及溢出、三种魔力叠加模式。
+- Garden 根据侧栏区域或 Tab 的 Area 行识别。背包左侧显示 5×5 固定编号、谷仓和当前位置原文。打开 Configure Plots 时读取当前可见的名称和图标，悬停查看名称，关闭后不保留。配方书打开或光标携带物品时隐藏背包面板。
+- 面板只读，无传送和自定义点击。背包外仍按原版处理。未接入虫害闪框、图标编辑、跨界面地块档案、属性预测和整套原版 HUD 替换。实服识别及通信对照待测。见[验证记录](docs/0.4.0/verification.md)和[上游许可](THIRD_PARTY.md)。
+
 ## Puzzle Skipped Detector
 
 0.3.0 已内置水房提醒。单独安装 [NoammAddons 1.3.7](https://github.com/Noamm9/NoammAddons/releases/tag/1.3.7) 的 26.3 构建和 Fabric Language Kotlin 1.14.2+kotlin.2.4.21 或兼容新版，按 **U → 地牢 → Puzzle Skipped → 启用**。未安装 NA 或版本不匹配时，此开关不可用，其他功能照常使用。
@@ -29,9 +37,9 @@ Current Mask 默认在所有世界显示自己的头盔图标和原版名称。�
 ./gradlew runClient
 ```
 
-构建产物位于 `build/libs/u0addons-0.3.0.jar`。启动开发客户端后在 `run/logs/latest.log` 中搜索 `U0addons client initialized`。首次运行需下载游戏资源。
+构建产物位于 `build/libs/u0addons-0.4.0-dev.jar`。启动开发客户端后在 `run/logs/latest.log` 中搜索 `U0addons client initialized`。首次运行需下载游戏资源。
 
-构建包含 `checkClientModel`，检查配置兼容、异常写入、收藏、占位项和双组件布局。测试类不打包。测试会故意构造写入失败及非法转义，相关两条警告为预期结果。
+构建包含 `checkClientModel`，检查配置兼容、异常写入、收藏、占位项和多组件布局、属性解析、地块映射。测试类不打包。测试会故意构造写入失败及非法转义，相关两条警告为预期结果。
 
 首次构建会从 GitHub 获取 NA 1.3.7 的 26.3 legit 编译依赖并校验 SHA-256。也可用 `./gradlew clean build -PnaJar=/本地路径/NA.jar` 指定任一受支持的官方构建。NA 不随包分发，运行时需单独安装。见[0.3.0 验收](docs/0.3.0/verification.md)。
 

@@ -27,6 +27,7 @@ public final class U0addonsClient implements ClientModInitializer {
         String na = loader.getModContainer("noammaddons")
             .map(mod -> mod.getMetadata().getVersion().getFriendlyString()).orElse("");
         var modules = new ModuleRegistry(config, NaPuzzleFeature.create(config, na));
+        dev.u0addons.feature.skyblock.GardenPlots.register(modules);
         HudElementRegistry.attachElementAfter(VanillaHudElements.ARMOR_BAR,
             Identifier.fromNamespaceAndPath("u0addons", "hud"), (graphics, delta) -> {
                 var client = Minecraft.getInstance();

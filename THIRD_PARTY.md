@@ -15,7 +15,7 @@
 
 ## 移植源码与素材
 
-目前无移植项。每次引入或更新时按以下格式登记，保留历史来源。
+每次引入或更新时按以下格式登记，保留历史来源。
 
 - 功能、上游作者与仓库：
 - 完整提交 SHA、文件永久链接与本地路径：
@@ -31,3 +31,31 @@
 | --- | --- |
 | NoammAddons-1.3.7-26.3-legit.jar | `708687918b14a46ad6673af45f375d2f3ee31c3abed4995ab6287272841c5d62` |
 | NoammAddons-1.3.7-26.3-cheat.jar | `0b70e1d24b5e8ff5a9dada68920cd633988e523ccb855673b8180dce95bd844b` |
+
+## 0.4.0-dev · Skyblocker GUI
+
+2026-12-19 固定 [SkyblockerMod/Skyblocker](https://github.com/SkyblockerMod/Skyblocker) 6.12.0-beta.2，Minecraft 26.3，提交 `67c8eccaa6a63a6712470ea4f3626f93e45ec2b3`。依据[作者与许可声明](https://github.com/SkyblockerMod/Skyblocker/blob/67c8eccaa6a63a6712470ea4f3626f93e45ec2b3/src/main/resources/fabric.mod.json)及 [LGPL 正文](https://github.com/SkyblockerMod/Skyblocker/blob/67c8eccaa6a63a6712470ea4f3626f93e45ec2b3/LICENSE)按 LGPL-3.0-or-later 保留移植部分。JAR 的 META-INF/skyblocker 包含作者、贡献者、改动说明、LGPL 与 GPL 全文。所选仓库内 PNG 和 mcmeta 沿用仓库许可，未发现单独许可或额外 NOTICE。外部 NEU 资源、第三方兼容层和上游依赖均未复制。未执行上游构建。
+
+本地 Java 位于 `src/client/java/dev/u0addons/feature/skyblock/`。以下是直接提取或参照的文件。
+
+- 生命、魔力、速度、防御共用 StatusBar 绘制和 StatWidget 布局，移除上游编辑器、状态条替换和自定义渲染管线，描边改为原版文字多次绘制。[StatusBar](https://github.com/SkyblockerMod/Skyblocker/blob/67c8eccaa6a63a6712470ea4f3626f93e45ec2b3/src/main/java/de/hysky/skyblocker/skyblock/fancybars/StatusBar.java)、[StatusBarType](https://github.com/SkyblockerMod/Skyblocker/blob/67c8eccaa6a63a6712470ea4f3626f93e45ec2b3/src/main/java/de/hysky/skyblocker/skyblock/fancybars/StatusBarType.java)、[FancyStatusBars](https://github.com/SkyblockerMod/Skyblocker/blob/67c8eccaa6a63a6712470ea4f3626f93e45ec2b3/src/main/java/de/hysky/skyblocker/skyblock/fancybars/FancyStatusBars.java)、[BarPositioner](https://github.com/SkyblockerMod/Skyblocker/blob/67c8eccaa6a63a6712470ea4f3626f93e45ec2b3/src/main/java/de/hysky/skyblocker/skyblock/fancybars/BarPositioner.java)、[GuiHelper](https://github.com/SkyblockerMod/Skyblocker/blob/67c8eccaa6a63a6712470ea4f3626f93e45ec2b3/src/main/java/de/hysky/skyblocker/utils/render/GuiHelper.java)、[UIAndVisualsConfig](https://github.com/SkyblockerMod/Skyblocker/blob/67c8eccaa6a63a6712470ea4f3626f93e45ec2b3/src/main/java/de/hysky/skyblocker/config/configs/UIAndVisualsConfig.java)。
+
+- Stats 和 SkyBlock 只读 Action Bar 与 Tab，排除预测及消息过滤。[StatusBarTracker](https://github.com/SkyblockerMod/Skyblocker/blob/67c8eccaa6a63a6712470ea4f3626f93e45ec2b3/src/main/java/de/hysky/skyblocker/skyblock/StatusBarTracker.java)、[SkyBlockIcons](https://github.com/SkyblockerMod/Skyblocker/blob/67c8eccaa6a63a6712470ea4f3626f93e45ec2b3/src/main/java/de/hysky/skyblocker/utils/SkyBlockIcons.java)、[DungeonsTabPlaceholder](https://github.com/SkyblockerMod/Skyblocker/blob/67c8eccaa6a63a6712470ea4f3626f93e45ec2b3/src/main/java/de/hysky/skyblocker/skyblock/tabhud/config/DungeonsTabPlaceholder.java)。
+
+- GardenPlots 移植格序、背景、悬停和菜单槽位解析，改为左置，只读，无历史存储或指令。[GardenPlots](https://github.com/SkyblockerMod/Skyblocker/blob/67c8eccaa6a63a6712470ea4f3626f93e45ec2b3/src/main/java/de/hysky/skyblocker/skyblock/garden/GardenPlots.java)、[GardenPlotsWidget](https://github.com/SkyblockerMod/Skyblocker/blob/67c8eccaa6a63a6712470ea4f3626f93e45ec2b3/src/main/java/de/hysky/skyblocker/skyblock/garden/GardenPlotsWidget.java)、[FarmingConfig](https://github.com/SkyblockerMod/Skyblocker/blob/67c8eccaa6a63a6712470ea4f3626f93e45ec2b3/src/main/java/de/hysky/skyblocker/config/configs/FarmingConfig.java)。
+
+本地资源位于 `src/main/resources/assets/u0addons/textures/gui/`，以下文件内容未变。
+
+- [garden_plots.png](https://github.com/SkyblockerMod/Skyblocker/blob/67c8eccaa6a63a6712470ea4f3626f93e45ec2b3/src/main/resources/assets/skyblocker/textures/gui/garden_plots.png)
+- [sprites/bars/bar_back.png](https://github.com/SkyblockerMod/Skyblocker/blob/67c8eccaa6a63a6712470ea4f3626f93e45ec2b3/src/main/resources/assets/skyblocker/textures/gui/sprites/bars/bar_back.png)
+- [sprites/bars/bar_back.png.mcmeta](https://github.com/SkyblockerMod/Skyblocker/blob/67c8eccaa6a63a6712470ea4f3626f93e45ec2b3/src/main/resources/assets/skyblocker/textures/gui/sprites/bars/bar_back.png.mcmeta)
+- [sprites/bars/bar_fill.png](https://github.com/SkyblockerMod/Skyblocker/blob/67c8eccaa6a63a6712470ea4f3626f93e45ec2b3/src/main/resources/assets/skyblocker/textures/gui/sprites/bars/bar_fill.png)
+- [sprites/bars/bar_fill.png.mcmeta](https://github.com/SkyblockerMod/Skyblocker/blob/67c8eccaa6a63a6712470ea4f3626f93e45ec2b3/src/main/resources/assets/skyblocker/textures/gui/sprites/bars/bar_fill.png.mcmeta)
+- [sprites/bars/icons/defense.png](https://github.com/SkyblockerMod/Skyblocker/blob/67c8eccaa6a63a6712470ea4f3626f93e45ec2b3/src/main/resources/assets/skyblocker/textures/gui/sprites/bars/icons/defense.png)
+- [sprites/bars/icons/health.png](https://github.com/SkyblockerMod/Skyblocker/blob/67c8eccaa6a63a6712470ea4f3626f93e45ec2b3/src/main/resources/assets/skyblocker/textures/gui/sprites/bars/icons/health.png)
+- [sprites/bars/icons/health_poison.png](https://github.com/SkyblockerMod/Skyblocker/blob/67c8eccaa6a63a6712470ea4f3626f93e45ec2b3/src/main/resources/assets/skyblocker/textures/gui/sprites/bars/icons/health_poison.png)
+- [sprites/bars/icons/health_wither.png](https://github.com/SkyblockerMod/Skyblocker/blob/67c8eccaa6a63a6712470ea4f3626f93e45ec2b3/src/main/resources/assets/skyblocker/textures/gui/sprites/bars/icons/health_wither.png)
+- [sprites/bars/icons/intelligence.png](https://github.com/SkyblockerMod/Skyblocker/blob/67c8eccaa6a63a6712470ea4f3626f93e45ec2b3/src/main/resources/assets/skyblocker/textures/gui/sprites/bars/icons/intelligence.png)
+- [sprites/bars/icons/speed.png](https://github.com/SkyblockerMod/Skyblocker/blob/67c8eccaa6a63a6712470ea4f3626f93e45ec2b3/src/main/resources/assets/skyblocker/textures/gui/sprites/bars/icons/speed.png)
+
+本地测试包配套 build/distributions 下的 sources.zip，含修改源码、资源、构建文件和 Wrapper。使用 Java 25 执行 `./gradlew clean build` 可重建。保留对移植部分的修改、替换及调试权利。U0addons 整体许可尚未确定，公开分发前需核实组合许可、可重新构建及对应源码提供方式。审查见 ISSUES.md 的 U0-017、U0-018。

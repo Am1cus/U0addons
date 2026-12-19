@@ -1,6 +1,7 @@
 package dev.u0addons.module;
 
 import dev.u0addons.config.*;
+import dev.u0addons.feature.skyblock.*;
 import dev.u0addons.feature.mask.CurrentMask;
 import dev.u0addons.hud.HudWidget;
 import java.util.*;
@@ -24,6 +25,8 @@ public final class ModuleRegistry {
         this.config = config;
         for (String id : config.get("ui.favorites","").split(",")) if (!id.isBlank()) favorites.add(id);
         register("mask","Current Mask","装备","显示自己的头盔图标和名称，空槽时隐藏。",new CurrentMask(config));
+        for (var stat:Stats.values()) register(stat.id(),stat.title,"属性",stat.description(),new StatWidget(config,stat));
+        register("plots","Garden Plots","花园","只读 · 背包外点击仍会丢弃物品",new GardenPlots(config));
         if (puzzle == null) register("puzzle","Puzzle Skipped","地牢","水房提醒 · 需要 NA 1.3.7（26.3）",null);
         else register("puzzle","Puzzle Skipped","地牢","水房跳过提醒 · 仅本地聊天",puzzle);
         placeholder("py","PY Helper","紫柱最高点与站位提示");

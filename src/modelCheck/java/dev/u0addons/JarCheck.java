@@ -22,6 +22,12 @@ public final class JarCheck {
         require(ModuleRegistry.class.getProtectionDomain().getCodeSource().getLocation().equals(location), "registry source");
         try (var jar = new JarFile(java.nio.file.Path.of(location.toURI()).toFile())) {
             require(jar.getEntry("dev/u0addons/puzzle/NaPuzzleFeature.class") != null, "NA adapter missing");
+            for (String file : java.util.List.of("u0addons.client.mixins.json",
+                    "dev/u0addons/mixin/HudAccess.class","dev/u0addons/mixin/TabAccess.class",
+                    "assets/u0addons/textures/gui/garden_plots.png",
+                    "assets/u0addons/textures/gui/sprites/bars/bar_fill.png.mcmeta",
+                    "META-INF/skyblocker/NOTICE","META-INF/skyblocker/COPYING","META-INF/skyblocker/COPYING.LESSER"))
+                require(jar.getEntry(file)!=null,"missing "+file);
             require(jar.stream().noneMatch(e -> e.getName().startsWith("com/github/noamm9/") ||
                 e.getName().endsWith(".jar") || e.getName().endsWith("Check.class")), "bundled dependency or test");
         }
@@ -35,7 +41,7 @@ public final class JarCheck {
                 var puzzle = modules.entries().stream().filter(e -> e.id().equals("puzzle")).findFirst().orElseThrow();
                 boolean active = version.equals("1.3.7");
                 require(puzzle.available() == active && puzzle.active() == active, "wrong version gate");
-                require(modules.favorite(puzzle) && modules.widgets().size() == 1, "favorite or HUD lost");
+                require(modules.favorite(puzzle) && modules.widgets().size() == 5, "favorite or HUD lost");
                 require(modules.widgets().getFirst().layout().percent.get() == 130, "mask changed");
                 if (active) {
                     modules.toggle(puzzle);

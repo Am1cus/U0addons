@@ -1,6 +1,7 @@
 package dev.u0addons;
 
 import dev.u0addons.config.ConfigStore;
+import dev.u0addons.feature.skyblock.*;
 import dev.u0addons.hud.HudLayout;
 import dev.u0addons.module.ModuleRegistry;
 import java.nio.file.*;
@@ -13,6 +14,21 @@ public final class ModelCheck {
 
     public static void main(String[] args) throws Exception {
         dev.u0addons.puzzle.PuzzleChecks.run();
+        String line="§61,605/1305❤     §a270§a❈ Defense     §b548/548✎ §3200ʬ";
+        require(Stats.HEALTH.parse(line).equals(new Stats.Value(1305,1305,300)),"absorption");
+        require(Stats.DEFENSE.parse(line).value()==270,"defense");
+        require(Stats.MANA.parse(line).equals(new Stats.Value(548,548,200)),"overflow");
+        require(Stats.SPEED.parse(" Speed: ✦319").value()==319,"speed");
+        require(Stats.SPEED.parse(" Attack Speed: ✦100")==null,"attack speed");
+        require(Stats.HEALTH.parse("1/0❤")==null && Stats.MANA.parse("-50 Mana (AOTE)")==null,"invalid or cost");
+        require(Stats.MANA.parse("125/500\uE003 10\uE017").overflow()==10,"resource pack");
+        require(Stats.DEFENSE.parse("99999999999999❈")==null,"overflow input");
+        var plots=new HashSet<Integer>();
+        for (int i=0;i<25;i++) {
+            require(plots.add(GardenPlots.number(i)),"duplicate plot");
+            require(GardenPlots.menuSlot(i)%9>=2 && GardenPlots.menuSlot(i)%9<=6,"outside plot menu");
+        }
+        require(GardenPlots.number(12)==0 && GardenPlots.menuSlot(12)==22 && GardenPlots.number(24)==24,"plot order");
         Path dir=Files.createTempDirectory("u0-config-");
         Path file=dir.resolve("layout.properties");
         try {
@@ -33,7 +49,7 @@ public final class ModelCheck {
             var dev = new ModuleRegistry(isolated, feature);
             var puzzle = dev.entries().stream().filter(e -> e.id().equals("puzzle")).findFirst().orElseThrow();
             dev.tick();
-            require(!puzzle.active() && feature.ticks==0 && dev.widgets().size()==1, "disabled on first use");
+            require(!puzzle.active() && feature.ticks==0 && dev.widgets().size()==5, "disabled on first use");
             dev.toggle(puzzle);
             dev.tick();
             dev.clearWorld();
@@ -43,10 +59,11 @@ public final class ModelCheck {
             var list=new ArrayList<>(modules.entries());
             Collections.reverse(list);
             var mask=list.stream().filter(e->e.id().equals("mask")).findFirst().orElseThrow();
-            require(!mask.active() && modules.widgets().size()==1,"old enabled");
+            require(!mask.active() && modules.widgets().size()==5,"old enabled");
             for (var e:list) {
                 modules.toggle(e);
-                require(e.active()==(e==mask),"placeholder");
+                require(e.active()==e.available(),"placeholder");
+                if (e.active() && e!=mask) modules.toggle(e);
             }
             modules.star(mask);
             var a=modules.widgets().getFirst().layout();
