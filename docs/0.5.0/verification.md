@@ -38,3 +38,10 @@ Java 25 执行 ./gradlew clean build 成功，旧配置及 300 个 UUID、五个
 
 - u0addons-0.5.0-dev.jar SHA-256 `57e40b5558ddfd388e610c7a8501dc36c45292939fe65d81722614823b317d60`
 - u0addons-0.5.0-dev-sources.zip SHA-256 `3c2f4e60a3cf2c08e70b2fa245664beb1267429c2884436481dbecdb0c2435d6`
+
+## 0.5.0 正式版 · 2026-12-20
+
+上文截图和模拟数据来自开发版。随后按实机反馈调整分类换行、删除锚点与关屏控件，底层兼容旧配置。用户确认 HMCL 更新后正常。正式包与该开发包逐项比对，文件列表一致，差异限于版本元数据、NOTICE 和三个 UI 类。javap -p -c 比对仅见菜单版本字符串变化。重新执行 clean build，模型测试及带和不带 NA 的注册检查通过，核对 JAR 许可与源码 ZIP。未重复进行实服发包测试。
+
+- u0addons-0.5.0.jar SHA-256 `f247fd689015cf64184b2ef7b0fdda3f175d9db5ec5de7282f659eb840db0559`
+- u0addons-0.5.0-sources.zip SHA-256 `c2ff002ec05935e27b833b8cb13ded4b9fa8eeac989b9cd686e524e056becf4b`

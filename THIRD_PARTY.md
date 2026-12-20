@@ -77,9 +77,9 @@ LocationFeed 可选适配已安装的 [HypixelDev FabricModAPI](https://github.c
 
 0.4.0 模组图标由 OpenAI 图像生成工具为本项目生成，缩放为 256×256 PNG，未使用上游标志。
 
-## 0.5.0-dev · Quick Navigation
+## 0.5.0 · Quick Navigation
 
-2026-12-20 固定 Skyblocker 6.12.0-beta.2 / Minecraft 26.3 最新 HEAD `6549062cd4427d9ceef6fecc7010c6296c14f295`。对照原 67c8ecc，QuickNav 源文件未变，ItemRepository 增加宠物同 ID 排序。沿用 [LGPL-3.0-or-later](https://github.com/SkyblockerMod/Skyblocker/blob/6549062cd4427d9ceef6fecc7010c6296c14f295/LICENSE) 和[作者声明](https://github.com/SkyblockerMod/Skyblocker/blob/6549062cd4427d9ceef6fecc7010c6296c14f295/src/main/resources/fabric.mod.json)。修改日期和许可随源码、META-INF/skyblocker 的 NOTICE、COPYING、COPYING.LESSER 提供。测试包随附完整可修改工程 u0addons-0.5.0-dev-sources.zip。
+2026-12-20 固定 Skyblocker 6.12.0-beta.2 / Minecraft 26.3 最新 HEAD `6549062cd4427d9ceef6fecc7010c6296c14f295`。对照原 67c8ecc，QuickNav 源文件未变，ItemRepository 增加宠物同 ID 排序。沿用 [LGPL-3.0-or-later](https://github.com/SkyblockerMod/Skyblocker/blob/6549062cd4427d9ceef6fecc7010c6296c14f295/LICENSE) 和[作者声明](https://github.com/SkyblockerMod/Skyblocker/blob/6549062cd4427d9ceef6fecc7010c6296c14f295/src/main/resources/fabric.mod.json)。修改日期和许可随源码、META-INF/skyblocker 的 NOTICE、COPYING、COPYING.LESSER 提供。发布包随附完整可修改工程 u0addons-0.5.0-sources.zip。
 
 本地路径以 src/client/java/dev/u0addons 为根。以下链接均指向本次固定版本。
 

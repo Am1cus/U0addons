@@ -4,14 +4,14 @@
 
 Minecraft 26.3 的 Fabric 客户端视觉模组，面向 Hypixel SkyBlock。安装时需同时安装 Fabric API 0.165.0+26.3。
 
-## 0.5.0-dev 本地测试版
+## [0.5.0 正式版](https://github.com/Am1cus/U0addons/releases/tag/v0.5.0)
 
 进入世界，按 **U → 导航**。Quick Navigation 和 Custom Buttons 分别开启，初始均关闭。非创造模式下，前者在 SkyBlock 容器显示上下各七个标签，后者仅在背包显示。无需安装 Skyblocker 或 NA。继续使用位置事件和中转侧栏识别。
 
 - **快速导航**　点击预览中的标签，设置启用、双击、物品 ID、数量、组件、完整菜单标题正则、Tooltip（纯文字或 JSON）和一条以 / 开头的指令。Home、Garden、Hub、Dungeons Hub 默认在 1 秒内再点一次确认。单项和整组均可复位。
-- **自定义按钮**　添加后点名称编辑。选择图标或文字、锚点、偏移和尺寸，文字颜色用 #RRGGBB。点「应用」返回草稿，再点「保存」。列表支持复制、删除、排序、滚轮和滚动条。原版物品可填 minecraft:wheat，组件可填 []，也可搜索 SkyBlock 物品或填带 profile 的头颅组件。
-- **物品栏按钮编辑器**　左拖、滚轮缩放、右键编辑。X 向右、Y 向下，从指定背包锚点量到按钮左上角。红框表示越界或冲突。游戏内冲突时优先原版、Garden、固定标签，再按自定义列表顺序显示。配方书和状态效果可能占用额外位置。Esc 取消未保存的草稿。
-- **实际点击会发指令**　空手左键点击，使用原版 sendCommand。自定义按钮可选关屏。与 Garden 共用大于 200 ms 的发送间隔。普通导航动作在排队期间换屏会取消。没有循环或批量执行。Hypixel 未明确认可这种快捷操作，详见[本地验证及差异](docs/0.5.0/verification.md)。
+- **自定义按钮**　添加后点名称编辑。选择图标或文字、偏移和尺寸，文字颜色用 #RRGGBB。点「应用」返回草稿，再点「保存」。列表支持复制、删除、排序、滚轮和滚动条。原版物品可填 minecraft:wheat，组件可填 []，也可搜索 SkyBlock 物品或填带 profile 的头颅组件。
+- **物品栏按钮编辑器**　左拖、滚轮缩放、右键编辑。X 向右、Y 向下，从背包锚点量到按钮左上角。新增按钮默认以右上角为锚点，旧配置保留原锚点。红框表示越界或冲突。游戏内冲突时优先原版、Garden、固定标签，再按自定义列表顺序显示。配方书和状态效果可能占用额外位置。Esc 取消未保存的草稿。
+- **实际点击会发指令**　空手左键点击，使用原版 sendCommand。新增按钮默认不关屏，旧配置保留关屏行为。与 Garden 共用大于 200 ms 的发送间隔。普通导航动作在排队期间换屏会取消。没有循环或批量执行。Hypixel 未明确认可这种快捷操作，详见[本地验证及差异](docs/0.5.0/verification.md)。
 
 ## [0.4.0 正式版](https://github.com/Am1cus/U0addons/releases/tag/v0.4.0)
 
@@ -57,7 +57,7 @@ Current Mask 默认在所有世界显示自己的头盔图标和原版名称。�
 ./gradlew runClient
 ```
 
-构建产物位于 `build/libs/u0addons-0.5.0-dev.jar`。启动开发客户端后在 `run/logs/latest.log` 中搜索 `U0addons client initialized`。首次运行需下载游戏资源。
+构建产物位于 `build/libs/u0addons-0.5.0.jar`。启动开发客户端后在 `run/logs/latest.log` 中搜索 `U0addons client initialized`。首次运行需下载游戏资源。
 
 构建包含 `checkClientModel`，检查配置兼容、异常写入、收藏、占位项和多组件布局、属性解析、地块映射。测试类不打包。测试会故意构造写入失败及非法转义，相关两条警告为预期结果。
 

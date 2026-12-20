@@ -8,7 +8,6 @@ import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.network.chat.Component;
 
 final class NavForm extends NavPanel {
-    private static final String[] ANCHORS={"左上","右上","左下","右下","中心"};
     private final NavScreen parent;
     private final Consumer<NavItem> done;
     private final int index;
@@ -83,25 +82,31 @@ final class NavForm extends NavPanel {
             if (!draft.text) number("图标尺寸 1–1024",draft.size,1,1024,v->draft.size=v);
         }
         int y=top+33+((labels.size()+1)/2)*pitch,x=left+8;
-        int step=(w-14)/4;
-        button(x,y,step-3,17,draft.enabled?"已开启":"已关闭",draft.enabled,()->{draft.enabled=!draft.enabled;refresh=true;});
-        button(x+step,y,step-3,17,draft.confirm?"双击确认":"单击执行",draft.confirm,()->{draft.confirm=!draft.confirm;refresh=true;});
-        if (!draft.text) button(x+step*2,y,step*2-4,17,"选择 SkyBlock 物品",true,()->minecraft.gui.setScreen(new NavPicker(this,icon->{
-            icon.count=draft.icon.count;draft.icon=icon;
-        })));
+        int rowWidth=2*((w-20)/2)-6;
+        int gap=index<0?3+Math.floorMod(-rowWidth,3):3;
+        int step=index<0?(rowWidth+gap)/3:(w-14)/4;
+        button(x,y,step-gap,17,draft.enabled?"已开启":"已关闭",draft.enabled,()->{draft.enabled=!draft.enabled;refresh=true;});
+        button(x+step,y,step-gap,17,draft.confirm?"双击确认":"单击执行",draft.confirm,()->{draft.confirm=!draft.confirm;refresh=true;});
         if (index<0) {
-            button(x,y+20,step-3,17,draft.text?"纯文字":"图标",true,()->{
+            button(x+step*2,y,rowWidth-step*2,17,draft.text?"纯文字":"图标",true,()->{
                 draft.text=!draft.text;numbers.clear();refresh=true;
                 if(draft.text && draft.width==22) draft.width=80;
             });
-            button(x+step,y+20,step-3,17,"锚点 "+ANCHORS[draft.anchor],false,()->{draft.anchor=(draft.anchor+1)%5;refresh=true;});
-            button(x+step*2,y+20,step-3,17,"关屏 "+(draft.close?"开":"关"),draft.close,()->{draft.close=!draft.close;refresh=true;});
-            if (!draft.text) button(x+step*3,y+20,step-3,17,"背景 "+(draft.background?"开":"关"),draft.background,()->{draft.background=!draft.background;refresh=true;});
+            if (!draft.text) button(x+step*2,y+20,rowWidth-step*2,17,"背景 "+(draft.background?"开":"关"),draft.background,()->{draft.background=!draft.background;refresh=true;});
+        }
+        if (!draft.text) {
+            int pickerX=index<0?x:x+step*2;
+            int pickerWidth=index<0?step*2-gap:step*2-4;
+            button(pickerX,index<0?y+20:y,pickerWidth,17,"选择 SkyBlock 物品",true,()->minecraft.gui.setScreen(new NavPicker(this,icon->{
+                icon.count=draft.icon.count;draft.icon=icon;
+            })));
         }
         button(x,top+h-23,67,17,"恢复默认",false,()->{
-            String id=draft.id;
-            draft=index<0?new NavItem():NavItem.defaults().get(index);
-            draft.id=id;
+            NavItem defaults=index<0?new NavItem():NavItem.defaults().get(index);
+            defaults.id=draft.id;
+            defaults.anchor=draft.anchor;
+            defaults.close=draft.close;
+            draft=defaults;
             numbers.clear();error="";refresh=true;
         });
         button(left+w-100,top+h-23,43,17,"取消",false,this::onClose);

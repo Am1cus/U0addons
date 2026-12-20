@@ -11,11 +11,11 @@ https://github.com/SkyblockerMod/Skyblocker/tree/6549062cd4427d9ceef6fecc7010c62
 Modified configuration, rendering hooks, item selection and manual command queue.
 NEU item index copyright (c) 2020 Moulberry. See META-INF/NEU-LICENSE.
 
-U0addons 0.5.0-dev distribution notice
+U0addons 0.5.0 distribution notice
 The Skyblocker-derived code and resources identified in THIRD_PARTY.md,
 including modifications, are licensed under LGPL-3.0-or-later. See COPYING
 and COPYING.LESSER. Corresponding source and application code are available
-in the accompanying u0addons-0.5.0-dev-sources.zip.
+in the accompanying u0addons-0.5.0-sources.zip.
 Use Java 25 and ./gradlew clean build to rebuild after replacing or modifying
 these components. For the U0addons application code in this combined work,
 recipients may copy, modify and rebuild it as necessary to recombine or

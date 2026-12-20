@@ -23,7 +23,7 @@ public final class HudMenuScreen extends Panel {
     private String query="",tab="全部";
     private Entry selected;
     private boolean detail=true,compact,focusSearch,skipSlash;
-    private int x,y,w,h,left,top,right,rw,listStart,settingStart,listRows,settingRows;
+    private int x,y,w,h,left,top,right,rw,listTop,listStart,settingStart,listRows,settingRows;
     private int trackTop,trackHeight,thumbHeight,settingLimit;
     private double grabOffset=-1;
     private List<Entry> results;
@@ -96,29 +96,36 @@ public final class HudMenuScreen extends Panel {
             popup=null;
             focusSearch=refresh=true;
         });
-        int tw=lw/tabs.size();
-        for (int i=0;i<tabs.size();i++) {
-            String category=tabs.get(i);
-            button(lx+i*tw,top+22,tw-1,16,category,tab.equals(category),()->{
+        int tabX=lx,tabY=top+22;
+        for (String category:tabs) {
+            int tabWidth=font.width(category)+12;
+            if (tabX>lx && tabX+tabWidth>lx+lw) {
+                tabX=lx;
+                tabY+=19;
+            }
+            button(tabX,tabY,tabWidth,16,category,tab.equals(category),()->{
                 tab=category;
                 popup=null;
                 listStart=0;
                 refresh=true;
             });
+            tabX+=tabWidth+3;
         }
-        listRows=(h-94)/21;
+        listTop=tabY+22;
+        // Only create complete rows above the footer, including their click targets.
+        listRows=Math.max(0,(y+h-18-listTop)/21);
         listStart=Math.clamp(listStart,0,Math.max(0,results.size()-listRows));
         for (int i=0;i<Math.min(results.size()-listStart,listRows);i++) {
             var entry=results.get(i+listStart);
             String suffix=entry.available()?(entry.active()?"  ●":"  关"):entry.id().equals("puzzle")?"  缺 NA":"  占位";
-            button(lx,top+44+i*21,lw,19,entry.name()+suffix,entry==selected,()->{
+            button(lx,listTop+i*21,lw,19,entry.name()+suffix,entry==selected,()->{
                 selected=entry;
                 popup=null;
                 settingStart=0;
                 detail=refresh=true;
             });
         }
-        if (results.isEmpty()) label("没有匹配的功能",lx,top+50,DIM);
+        if (results.isEmpty()) label("没有匹配的功能",lx,listTop+6,DIM);
     }
 
     private void label(String value,int x,int y,int color) {
@@ -244,7 +251,7 @@ public final class HudMenuScreen extends Panel {
         g.fill(x,y,x+w,y+h,BASE);
         g.outline(x,y,w,h,LINE);
         text(g,"U0addons",x+9,y+10,MINT);
-        text(g,"0.5.0-dev",x+63,y+10,DIM);
+        text(g,"0.5.0",x+63,y+10,DIM);
         g.fill(x+1,y+1,x+3,y+26,MINT);
         g.fill(x+1,y+27,x+w-1,y+28,LINE);
         if (!compact) g.fill(x+left,y+28,x+left+1,y+h-18,LINE);
@@ -264,7 +271,7 @@ public final class HudMenuScreen extends Panel {
         if (showList() && results.size()>listRows) {
             int track=21*listRows;
             int bar=track*listRows/results.size();
-            int offset=top+44+listStart*(track-bar)/(results.size()-listRows);
+            int offset=listTop+listStart*(track-bar)/(results.size()-listRows);
             g.fill(x+left-5,offset,x+left-3,offset+bar,MINT);
         }
         if (hasScroll()) {
@@ -326,7 +333,10 @@ public final class HudMenuScreen extends Panel {
     public boolean mouseScrolled(double mx,double my,double horizontal,double vertical) {
         if(vertical==0 || popup!=null) return false;
         int d=vertical>0?-1:1;
-        if(showList() && (compact || mx<x+left)) listStart+=d;
+        if (showList() && mx<x+left) {
+            if (mx<x || my<listTop || my>=listTop+21*listRows) return false;
+            listStart+=d;
+        }
         else if (hasScroll()) settingStart=Math.clamp(settingStart+d,0,settingLimit);
         else return false;
         refresh=true;
