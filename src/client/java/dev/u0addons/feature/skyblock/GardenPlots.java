@@ -132,10 +132,12 @@ public final class GardenPlots implements Feature {
         ScreenEvents.AFTER_INIT.register((client,screen,width,height)->{
             if (screen instanceof ContainerScreen menu && screen.getTitle().getString().trim().equals("Configure Plots")
                     && menu.getMenu().getRowCount()>=5) {
+                var openedWorld=client.level;
+                var openedProfile=plots.current;
                 ScreenEvents.remove(screen).register(s->{
-                    if (entry.active() && client.player!=null && gardenArea(client)!=null) {
+                    if (entry.active() && client.player!=null && openedWorld==client.level && gardenArea(client)!=null) {
                         plots.refreshProfile();
-                        plots.book.capture(menu.getMenu());
+                        if (Objects.equals(openedProfile,plots.current)) plots.book.capture(menu.getMenu());
                     }
                 });
                 return;

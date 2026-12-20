@@ -1,8 +1,10 @@
 # U0addons
 
+<img src="src/main/resources/assets/u0addons/icon.png" alt="U0addons" width="96">
+
 Minecraft 26.3 的 Fabric 客户端视觉模组，面向 Hypixel SkyBlock。安装时需同时安装 Fabric API 0.165.0+26.3。
 
-## 0.4.0-dev 本地测试
+## [0.4.0 正式版](https://github.com/Am1cus/U0addons/releases/tag/v0.4.0)
 
 按 U → 属性，分别启用 Health、Mana、Speed、Defense。按 U → 花园 → Garden Plots 开启地块面板。五项默认关闭，无需安装 Skyblocker。设置过多时右侧显示进度条，可用滚轮、点击轨道或拖动滑块浏览。HUD 布局中拖动会解除快捷栏定位，右键重置。自定义 Health 有值时隐藏红心，Mana 有值时隐藏饱食度。动作栏只隐藏已替代的生命、魔力和防御，保留技能消耗、回血和其他提示。关掉对应开关、缺值或离开 SkyBlock 时恢复原版。
 
@@ -17,7 +19,7 @@ Minecraft 26.3 的 Fabric 客户端视觉模组，面向 Hypixel SkyBlock。安�
 - 拖动标题移动，Shift + 右键标题复位，悬停标题查看侧栏地区。配方书展开或鼠标携物时隐藏。Tab 显示 `Plots:` 时每 3 秒更新虫害红框。
 - 优先读取已安装 skyblock-api 的档案 UUID，亦可在当前 Garden 手动输入 `/profileid`。已知档案写入 `config/u0addons/garden/<UUID>.properties`，否则只在本次 Garden 会话保留。不会自动发送档案查询。
 
-本地测试版按用户明确要求包含手动命令及队列。真实服务器行为和规则适用性未确认，未公开发布。见[验证记录](docs/0.4.0/verification.md)和[上游许可](THIRD_PARTY.md)。
+**升级提醒** 从早期只读测试版升级会保留 Garden 开关。点击会发送命令，关闭背包不清空队列，床按钮可能在传送后才执行。Hypixel 未明确认可这些操作、虫害提示或水房归因。实服发包对照未完成。见[验证记录](docs/0.4.0/verification.md)和[上游许可](THIRD_PARTY.md)。
 
 ## Puzzle Skipped Detector
 
@@ -46,7 +48,7 @@ Current Mask 默认在所有世界显示自己的头盔图标和原版名称。�
 ./gradlew runClient
 ```
 
-构建产物位于 `build/libs/u0addons-0.4.0-dev.jar`。启动开发客户端后在 `run/logs/latest.log` 中搜索 `U0addons client initialized`。首次运行需下载游戏资源。
+构建产物位于 `build/libs/u0addons-0.4.0.jar`。启动开发客户端后在 `run/logs/latest.log` 中搜索 `U0addons client initialized`。首次运行需下载游戏资源。
 
 构建包含 `checkClientModel`，检查配置兼容、异常写入、收藏、占位项和多组件布局、属性解析、地块映射。测试类不打包。测试会故意构造写入失败及非法转义，相关两条警告为预期结果。
 

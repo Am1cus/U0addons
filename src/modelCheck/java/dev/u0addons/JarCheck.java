@@ -21,6 +21,13 @@ public final class JarCheck {
         require(location.getPath().endsWith(".jar"), "not testing a jar");
         require(ModuleRegistry.class.getProtectionDomain().getCodeSource().getLocation().equals(location), "registry source");
         try (var jar = new JarFile(java.nio.file.Path.of(location.toURI()).toFile())) {
+            var manifest=com.google.gson.JsonParser.parseString(new String(
+                jar.getInputStream(jar.getJarEntry("fabric.mod.json")).readAllBytes(),
+                java.nio.charset.StandardCharsets.UTF_8)).getAsJsonObject();
+            var icon=jar.getJarEntry(manifest.get("icon").getAsString());
+            require(icon!=null,"Fabric icon missing");
+            var image=javax.imageio.ImageIO.read(jar.getInputStream(icon));
+            require(image!=null && image.getWidth()==256 && image.getHeight()==256,"invalid Fabric icon");
             require(jar.getEntry("dev/u0addons/puzzle/NaPuzzleFeature.class") != null, "NA adapter missing");
             for (String file : java.util.List.of("u0addons.client.mixins.json",
                     "dev/u0addons/mixin/OverlayDisplay.class","dev/u0addons/feature/skyblock/LocationFeed.class",

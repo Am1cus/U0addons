@@ -3,6 +3,7 @@
   "id": "u0addons",
   "version": "${version}",
   "name": "U0addons",
+  "icon": "assets/u0addons/icon.png",
   "environment": "client",
   "mixins": ["u0addons.client.mixins.json"],
   "entrypoints": {

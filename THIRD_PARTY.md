@@ -11,7 +11,7 @@
 | [Fabric Loom](https://github.com/FabricMC/fabric-loom) | 1.19.4 | MIT | 构建插件 |
 | [Gradle](https://github.com/gradle/gradle/tree/v9.8.0) | 9.8.0 | Apache-2.0 | Wrapper 由 Gradle 生成，随仓库提供 |
 
-以上组件均不嵌入模组 JAR。项目自身许可证待定，分发前复核许可兼容性。
+以上组件均不嵌入模组 JAR。组合分发说明见 [NOTICE](src/main/resources/META-INF/skyblocker/NOTICE)。
 
 ## 移植源码与素材
 
@@ -58,7 +58,7 @@
 - [sprites/bars/icons/intelligence.png](https://github.com/SkyblockerMod/Skyblocker/blob/67c8eccaa6a63a6712470ea4f3626f93e45ec2b3/src/main/resources/assets/skyblocker/textures/gui/sprites/bars/icons/intelligence.png)
 - [sprites/bars/icons/speed.png](https://github.com/SkyblockerMod/Skyblocker/blob/67c8eccaa6a63a6712470ea4f3626f93e45ec2b3/src/main/resources/assets/skyblocker/textures/gui/sprites/bars/icons/speed.png)
 
-本地测试包配套 build/distributions 下的 sources.zip，含修改源码、资源、构建文件和 Wrapper。使用 Java 25 执行 `./gradlew clean build` 可重建。保留对移植部分的修改、替换及调试权利。U0addons 整体许可尚未确定，公开分发前需核实组合许可、可重新构建及对应源码提供方式。审查见 ISSUES.md 的 U0-017、U0-018。
+正式版配套 build/distributions 下的 u0addons-0.4.0-sources.zip，含修改源码、资源、构建文件和 Wrapper。使用 Java 25 执行 `./gradlew clean build` 可重建。保留对移植部分的修改、替换及调试权利。对应源码与 JAR 在同一发布页提供。审查见 ISSUES.md 的 U0-017、U0-018。
 
 ### U0-020 中转连接修复
 
@@ -74,3 +74,5 @@ LocationFeed 可选适配已安装的 [HypixelDev FabricModAPI](https://github.c
 继续使用前述 67c8eccaa6a63a6712470ea4f3626f93e45ec2b3 的 GardenPlots、GardenPlotsWidget，以及 [ItemButtonWidget](https://github.com/SkyblockerMod/Skyblocker/blob/67c8eccaa6a63a6712470ea4f3626f93e45ec2b3/src/main/java/de/hysky/skyblocker/utils/render/gui/ItemButtonWidget.java)、[FarmingConfig](https://github.com/SkyblockerMod/Skyblocker/blob/67c8eccaa6a63a6712470ea4f3626f93e45ec2b3/src/main/java/de/hysky/skyblocker/config/configs/FarmingConfig.java)。沿用 LGPL-3.0-or-later。图标取原版物品或已显示菜单副本，无 NEU 仓库、远程资源或新增依赖。
 
 2026-12-20 补充核对。PlotCommands 采用 [MessageScheduler](https://github.com/SkyblockerMod/Skyblocker/blob/67c8eccaa6a63a6712470ea4f3626f93e45ec2b3/src/main/java/de/hysky/skyblocker/utils/scheduler/MessageScheduler.java) 的 200 ms 冷却和先进先出逻辑，仅接受面板手动操作，离开会话清空。GardenPlotsWidget 直接复用渲染段及 ItemButtonWidget，沿用[英文](https://github.com/SkyblockerMod/Skyblocker/blob/67c8eccaa6a63a6712470ea4f3626f93e45ec2b3/src/main/resources/assets/skyblocker/lang/en_us.json)和[中文](https://github.com/SkyblockerMod/Skyblocker/blob/67c8eccaa6a63a6712470ea4f3626f93e45ec2b3/src/main/resources/assets/skyblocker/lang/zh_cn.json)地块词条，切换命名空间。PlotBook 仅保存显示所需物品组件，使用本项目配置存储。可选读取本机 skyblock-api 4.3.1（MIT）的 ProfileAPI.getProfileUuid()，不内嵌该依赖。上游 NEU 的 Moonflower 用原版蓝花美耳草图标代替。
+
+0.4.0 模组图标由 OpenAI 图像生成工具为本项目生成，缩放为 256×256 PNG，未使用上游标志。
