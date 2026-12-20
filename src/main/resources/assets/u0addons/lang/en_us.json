@@ -1,4 +1,11 @@
 {
   "key.category.u0addons.general": "U0addons",
-  "key.u0addons.menu": "Open HUD menu"
+  "key.u0addons.menu": "Open HUD menu",
+  "u0addons.gardenPlots": "Garden Plots",
+  "u0addons.gardenPlots.openDesk": "Open Desk",
+  "u0addons.gardenPlots.pests": "GROSS! This plot has pests!",
+  "u0addons.gardenPlots.plot": "Plot - %s",
+  "u0addons.gardenPlots.setSpawn": "Set Garden spawn",
+  "u0addons.gardenPlots.spawn": "TP to Garden spawn",
+  "u0addons.gardenPlots.tp": "Click to TP to it!"
 }

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 // Skyblocker contributors, GardenPlots and GardenPlotsWidget, 2026-12-19.
-// Left of inventory, no input handlers, commands, storage or slot changes.
+// Left-hand layout, passive profile discovery, session-scoped command queue.
 package dev.u0addons.feature.skyblock;
 
 import dev.u0addons.config.*;
@@ -8,54 +8,174 @@ import dev.u0addons.hud.HudWidget;
 import dev.u0addons.mixin.TabAccess;
 import dev.u0addons.module.*;
 import java.util.*;
-import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
+import net.fabricmc.fabric.api.client.screen.v1.*;
+import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
+import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.util.Util;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.*;
-import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
-import net.minecraft.util.CommonColors;
 import net.minecraft.world.inventory.RecipeBookType;
-import net.minecraft.world.item.*;
 import net.minecraft.world.scores.*;
 
 public final class GardenPlots implements Feature {
     private static final int[] NUMBERS={21,13,9,14,22,15,5,1,6,16,10,2,0,3,11,17,7,4,8,18,23,19,12,20,24};
-    private final Setting<Integer> dx,dy;
+    final ConfigStore config;
+    final Setting<Integer> dx,dy;
+    final Setting<Boolean> close;
+    final PlotBook book=new PlotBook();
+    private final PlotCommands commands=new PlotCommands();
+    private Object profileApi;
+    private java.lang.reflect.Method profileId;
+    private UUID current;
+    private boolean inGarden,apiKnown;
+
     public GardenPlots(ConfigStore config) {
-        dx=Setting.range(config,"plots.x","向左偏移",0,0,200,1);
-        dy=Setting.range(config,"plots.y","上下偏移",0,-100,100,1);
+        this.config=config;
+        dx=Setting.range(config,"plots.x","向左偏移",0,0,2000,1);
+        dy=Setting.range(config,"plots.y","上下偏移",0,-1000,1000,1);
+        close=Setting.toggle(config,"plots.close","传送后关屏",false);
     }
     public List<HudWidget> widgets() { return List.of(); }
-    public List<Setting<?>> settings() { return List.of(dx,dy); }
+    public List<Setting<?>> settings() { return List.of(close,dx,dy); }
     public static int number(int slot) { return NUMBERS[slot]; }
     public static int menuSlot(int slot) { return slot/5*9+2+slot%5; }
+
+    public static int hit(int x,int y) {
+        if (x<7 || y<17 || x>=97 || y>=107) return -1;
+        return (y-17)/18*5+(x-7)/18;
+    }
+
+    public static Set<Integer> pestSlots(String text) {
+        Set<Integer> slots=new HashSet<>();
+        if (text.startsWith("Plots:")) for (String token:text.substring(6).split(",")) {
+            try {
+                int id=Integer.parseInt(token.strip());
+                for (int i=0;i<25;i++) if (number(i)==id) slots.add(i);
+            } catch (NumberFormatException ignored) {}
+        }
+        return slots;
+    }
+
+    private void bindProfile() {
+        if (!FabricLoader.getInstance().isModLoaded("skyblock-api")) return;
+        try {
+            var api=Class.forName("tech.thatgravyboat.skyblockapi.api.profile.profile.ProfileAPI");
+            profileApi=api.getField("INSTANCE").get(null);
+            profileId=api.getMethod("getProfileUuid");
+        } catch (ReflectiveOperationException ignored) {
+            profileId=null;
+        }
+    }
+
+    private void profile(UUID id) {
+        if (id==null || id.equals(current) || id.equals(new UUID(0,0))) return;
+        commands.clear();
+        current=id;
+        book.select(id);
+    }
+
+    @Override public void clearWorld() {
+        commands.clear();
+        book.clear();
+        current=null;
+        apiKnown=false;
+        inGarden=false;
+    }
+    @Override public void stop() { clearWorld(); }
+
+    @Override public void tick() {
+        var client=Minecraft.getInstance();
+        if (LocationFeed.current()!=LocationFeed.Area.GARDEN && gardenArea(client)==null) {
+            if (inGarden) clearWorld();
+            return;
+        }
+        inGarden=true;
+        refreshProfile();
+        commands.tick(Util.getMillis(),client.player.connection::sendCommand);
+    }
+
+    void refreshProfile() {
+        if (profileId==null) return;
+        try {
+            var id=(UUID)profileId.invoke(profileApi);
+            if (id!=null) {
+                profile(id);
+                apiKnown=true;
+            } else if (apiKnown) clearWorld();
+        } catch (ReflectiveOperationException ignored) {
+            profileId=null;
+            clearWorld();
+        }
+    }
+
+    void action(String command,boolean teleport) {
+        var client=Minecraft.getInstance();
+        if (client.player==null || gardenArea(client)==null || !(client.gui.screen() instanceof InventoryScreen)) return;
+        if (command.length()>256 || command.chars().anyMatch(Character::isISOControl)) return;
+        if (teleport && close.get()) client.gui.screen().onClose();
+        commands.click(command,Util.getMillis(),client.player.connection::sendCommand);
+    }
 
     public static void register(ModuleRegistry modules) {
         var entry=modules.entries().stream().filter(e->e.id().equals("plots")).findFirst().orElseThrow();
         var plots=(GardenPlots)entry.feature();
-        ScreenEvents.AFTER_INIT.register((client,screen,width,height)->{
-            boolean inventory=screen instanceof InventoryScreen;
-            ContainerScreen menu=screen instanceof ContainerScreen c ? c : null;
-            if (!inventory && (menu==null || !screen.getTitle().getString().trim().equals("Configure Plots")
-                    || menu.getMenu().getRowCount()<5)) return;
-            ScreenEvents.afterExtract(screen).register((s,g,mx,my,delta)->{
-                if (!entry.active() || client.player==null || client.gui.hud.isHidden()) return;
-                if (!client.player.containerMenu.getCarried().isEmpty()) return;
-                if (inventory && client.player.getRecipeBook().isOpen(RecipeBookType.CRAFTING)) return;
-                String area=gardenArea(client);
-                if (area!=null) plots.draw(client,g,menu,area,mx,my);
-            });
+        plots.bindProfile();
+        ClientReceiveMessageEvents.GAME.register((message,overlay)->{
+            if (!entry.active() || overlay || Minecraft.getInstance().level==null) return;
+            String line=ChatFormatting.stripFormatting(message.getString());
+            if (line.matches("Profile ID: [a-fA-F0-9-]{36}") && SkyBlock.active(Minecraft.getInstance())) {
+                try { plots.profile(UUID.fromString(line.substring(12))); }
+                catch (IllegalArgumentException ignored) {}
+            }
         });
+        ScreenEvents.AFTER_INIT.register((client,screen,width,height)->{
+            if (screen instanceof ContainerScreen menu && screen.getTitle().getString().trim().equals("Configure Plots")
+                    && menu.getMenu().getRowCount()>=5) {
+                ScreenEvents.remove(screen).register(s->{
+                    if (entry.active() && client.player!=null && gardenArea(client)!=null) {
+                        plots.refreshProfile();
+                        plots.book.capture(menu.getMenu());
+                    }
+                });
+                return;
+            }
+            if (!(screen instanceof InventoryScreen inventory) || !entry.active()) return;
+            var panel=new GardenPlotsWidget(plots,inventory);
+            ScreenEvents.afterExtract(screen).register((s,g,mx,my,delta)->{
+                if (entry.active() && visible(client)) panel.draw(g,mx,my,delta);
+            });
+            ScreenMouseEvents.allowMouseClick(screen).register((s,event)->
+                !entry.active() || !visible(client) || !panel.click(event));
+            ScreenMouseEvents.allowMouseDrag(screen).register((s,event,x,y)->
+                !entry.active() || !visible(client) || !panel.drag(event));
+            ScreenMouseEvents.allowMouseRelease(screen).register((s,event)->!panel.release(event));
+        });
+    }
+
+    private static boolean visible(Minecraft client) {
+        return client.player!=null && !client.gui.hud.isHidden() && client.player.containerMenu.getCarried().isEmpty()
+            && !client.player.getRecipeBook().isOpen(RecipeBookType.CRAFTING) && gardenArea(client)!=null;
     }
 
     private static String gardenArea(Minecraft client) {
         var location=LocationFeed.current();
-        if (location!=LocationFeed.Area.UNKNOWN && location!=LocationFeed.Area.GARDEN) return null;
+        if (location!=LocationFeed.Area.UNKNOWN) return location==LocationFeed.Area.GARDEN?"Garden":null;
         var sidebar=SkyBlock.sidebar(client);
-        if (sidebar==null) return location==LocationFeed.Area.GARDEN?"Garden":null;
+        if (sidebar==null) return null;
+        String area=currentArea(client);
+        if (area.equals("The Garden") || area.equals("Garden") || area.startsWith("Plot - ")) return area;
+        var tab=client.gui.hud.getTabList();
+        for (var row:((TabAccess)tab).u0addonsRows()) {
+            String text=ChatFormatting.stripFormatting(tab.getNameForDisplay(row).getString()).strip();
+            if (text.matches("Area: (The )?Garden")) return area;
+        }
+        return null;
+    }
+
+    static String currentArea(Minecraft client) {
+        var sidebar=SkyBlock.sidebar(client);
+        if (sidebar==null) return "";
         var scores=client.level.getScoreboard();
         var lines=scores.listPlayerScores(sidebar).stream().filter(e->!e.isHidden())
             .sorted(Comparator.comparingInt(PlayerScoreEntry::value).reversed()
@@ -66,66 +186,6 @@ public final class GardenPlots implements Feature {
             String text=ChatFormatting.stripFormatting(line.getString()).strip();
             if (text.startsWith("⏣") || text.startsWith("\uE067")) area=text.substring(1).strip();
         }
-        if (location==LocationFeed.Area.GARDEN || area.equals("The Garden") || area.equals("Garden") || area.startsWith("Plot - ")) return area;
-        var tab=client.gui.hud.getTabList();
-        for (var row:((TabAccess)tab).u0addonsRows()) {
-            String text=ChatFormatting.stripFormatting(tab.getNameForDisplay(row).getString()).strip();
-            if (text.matches("Area: (The )?Garden")) return area;
-        }
-        return null;
-    }
-
-    private void draw(Minecraft client,GuiGraphicsExtractor g,ContainerScreen menu,String area,int mx,int my) {
-        int available=(g.guiWidth()-176)/2-4;
-        float scale=Math.min(1,available/104f);
-        if (scale<0.5f) return;
-        int left=Math.max(0,available-Math.round(104*scale)-dx.get());
-        int top=Math.clamp((g.guiHeight()-166)/2+dy.get(),0,g.guiHeight()-Math.round(132*scale));
-        var pose=g.pose();
-        pose.pushMatrix();
-        pose.translate(left,top).scale(scale);
-        g.blit(RenderPipelines.GUI_TEXTURED,Identifier.fromNamespaceAndPath("u0addons","textures/gui/garden_plots.png"),
-            0,0,0,0,104,132,104,132);
-        g.text(client.font,"Garden Plots",8,6,CommonColors.DARK_GRAY,false);
-        String tooltip=null;
-        for (int i=0;i<25;i++) {
-            int x=7+i%5*18, y=17+i/5*18;
-            boolean hover=(mx-left)/scale>=x && (mx-left)/scale<x+18 && (my-top)/scale>=y && (my-top)/scale<y+18;
-            String name=i==12?"The Barn":String.valueOf(number(i));
-            ItemStack icon=i==12?new ItemStack(Items.LODESTONE):ItemStack.EMPTY;
-            if (menu!=null && i!=12) {
-                var stack=menu.getMenu().getSlot(menuSlot(i)).getItem();
-                if (!stack.isEmpty() && !stack.is(Items.STAINED_GLASS_PANE.red()) &&
-                    !stack.is(Items.OAK_BUTTON) && !stack.is(Items.STAINED_GLASS_PANE.black())) {
-                    String[] parts=ChatFormatting.stripFormatting(stack.getHoverName().getString()).split("-",2);
-                    if (parts.length==2) {
-                        name=parts[1].strip();
-                        icon=stack.copy();
-                    }
-                }
-            }
-            if (hover) highlight(g,x,y,"back");
-            if (icon.isEmpty()) g.centeredText(client.font,name,x+9,y+5,CommonColors.WHITE);
-            else if (hover) {
-                pose.pushMatrix();
-                pose.translate(x,y).scale(1.125f);
-                g.item(icon,0,0);
-                pose.popMatrix();
-            } else g.item(icon,x+1,y+1);
-            if (hover) {
-                highlight(g,x,y,"front");
-                tooltip=i==12?name:"Plot - "+name;
-            }
-        }
-        g.text(client.font,client.font.plainSubstrByWidth(area,88),8,111,CommonColors.DARK_GRAY,false);
-        g.text(client.font,"仅展示",8,121,CommonColors.DARK_GRAY,false);
-        if ((my-top)/scale>=108 && (my-top)/scale<122 && (mx-left)/scale>=0 &&
-                (mx-left)/scale<104 && !area.isEmpty()) tooltip=area;
-        pose.popMatrix();
-        if (tooltip!=null) g.setComponentTooltipForNextFrame(client.font,List.of(Component.literal(tooltip)),mx,my);
-    }
-
-    private static void highlight(GuiGraphicsExtractor g,int x,int y,String layer) {
-        g.blitSprite(RenderPipelines.GUI_TEXTURED,Identifier.withDefaultNamespace("container/slot_highlight_"+layer),x-3,y-3,24,24);
+        return area;
     }
 }

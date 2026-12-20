@@ -49,6 +49,27 @@ public final class ModelCheck {
             require(GardenPlots.menuSlot(i)%9>=2 && GardenPlots.menuSlot(i)%9<=6,"outside plot menu");
         }
         require(GardenPlots.number(12)==0 && GardenPlots.menuSlot(12)==22 && GardenPlots.number(24)==24,"plot order");
+        for (int i=0;i<25;i++) {
+            int x=7+18*(i%5),y=17+18*(i/5);
+            require(GardenPlots.hit(x,y)==i && GardenPlots.hit(x+17,y+17)==i,"plot hitbox");
+        }
+        require(GardenPlots.hit(97,17)==-1 && GardenPlots.hit(7,107)==-1,"outside panel");
+        require(GardenPlots.pestSlots("Plots: 1, 24, 1, bad, 25").equals(Set.of(7,24)),"pest mapping");
+        var queue=new PlotCommands();
+        var actions=new ArrayList<String>();
+        queue.click("plottp Farm-1",1000,actions::add);
+        queue.click("plottp barn",1001,actions::add);
+        queue.click("desk",1002,actions::add);
+        queue.tick(1200,actions::add);
+        require(actions.equals(List.of("plottp Farm-1")),"cooldown");
+        queue.tick(1201,actions::add);
+        queue.tick(1201,actions::add);
+        queue.tick(1402,actions::add);
+        require(actions.equals(List.of("plottp Farm-1","plottp barn","desk")),"click order");
+        queue.click("setspawn",1403,actions::add);
+        queue.clear();
+        queue.tick(1700,actions::add);
+        require(actions.size()==3,"stale Garden action");
         Path dir=Files.createTempDirectory("u0-config-");
         Path file=dir.resolve("layout.properties");
         try {
