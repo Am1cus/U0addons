@@ -50,7 +50,7 @@ public final class HudMenuScreen extends Panel {
         x=(width-w)/2;
         y=(height-h)/2;
         compact=w<385;
-        left=compact?w:Math.max(138,w*30/100);
+        left=compact?w:Math.max(169,w*30/100);
         right=x+(compact?0:left)+10;
         rw=x+w-10-right;
         top=y+33;
@@ -140,6 +140,13 @@ public final class HudMenuScreen extends Panel {
             ()->{modules.toggle(entry);refresh=true;});
         label(font.plainSubstrByWidth(entry.description(),rw),right,top+22,DIM);
         if (!entry.available()) return;
+        if (entry.feature() instanceof dev.u0addons.feature.nav.Navigation nav) {
+            button(right,top+42,rw,20,nav.custom?"管理自定义按钮":"配置快速导航",true,
+                ()->minecraft.gui.setScreen(new NavScreen(this,modules,nav.custom,false)));
+            button(right,top+68,rw,20,"物品栏按钮编辑器",false,
+                ()->minecraft.gui.setScreen(new NavScreen(this,modules,true,true)));
+            return;
+        }
         int start=top+previewHeight()+37;
         label(popup==null?"显示设置":popup.label,right,start+4,MINT);
         var settings=entry.feature().settings();
@@ -237,7 +244,7 @@ public final class HudMenuScreen extends Panel {
         g.fill(x,y,x+w,y+h,BASE);
         g.outline(x,y,w,h,LINE);
         text(g,"U0addons",x+9,y+10,MINT);
-        text(g,"0.4.0",x+63,y+10,DIM);
+        text(g,"0.5.0-dev",x+63,y+10,DIM);
         g.fill(x+1,y+1,x+3,y+26,MINT);
         g.fill(x+1,y+27,x+w-1,y+28,LINE);
         if (!compact) g.fill(x+left,y+28,x+left+1,y+h-18,LINE);

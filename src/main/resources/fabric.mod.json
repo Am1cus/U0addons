@@ -7,6 +7,7 @@
   "environment": "client",
   "mixins": ["u0addons.client.mixins.json"],
   "entrypoints": {
+    "catharsis:imc/hidden_gui_elements": ["dev.u0addons.feature.nav.Navigation::hiddenGuiElements"],
     "client": ["dev.u0addons.U0addonsClient"]
   },
   "suggests": { "noammaddons": "1.3.7" },

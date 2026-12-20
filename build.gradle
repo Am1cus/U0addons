@@ -4,7 +4,7 @@ plugins {
 }
 
 group = 'dev.u0addons'
-version = '0.4.0'
+version = '0.5.0-dev'
 
 loom {
     splitEnvironmentSourceSets()
@@ -94,6 +94,7 @@ tasks.register('testSources', Zip) {
     archiveClassifier = 'sources'
     destinationDirectory = layout.buildDirectory.dir('distributions')
     from 'src', { into 'src' }
+    from 'tools/nav_icons.py', { into 'tools' }
     from 'gradle', { into 'gradle' }
     from 'gradlew', 'gradlew.bat', 'build.gradle', 'settings.gradle', 'gradle.properties', 'THIRD_PARTY.md', 'README.md'
 }

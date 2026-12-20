@@ -1,0 +1,123 @@
+Fabric + observation only
+QPACKET 10716 ServerboundContainerClickPacket[containerId=0, stateId=1, slotNum=-999, buttonNum=0, containerInput=THROW, changedSlots={}, carriedItem=<empty>]
+QPACKET 11163 ServerboundContainerClickPacket[containerId=0, stateId=1, slotNum=36, buttonNum=0, containerInput=PICKUP, changedSlots={36=><empty>}, carriedItem=ActualItem[item=Reference{ResourceKey[minecraft:item / minecraft:diamond_helmet]=minecraft:diamond_helmet}, count=1, components=HashedPatchMap[addedComponents={}, removedComponents=[]]]]
+QPACKET 11617 ServerboundContainerClickPacket[containerId=0, stateId=1, slotNum=36, buttonNum=0, containerInput=PICKUP, changedSlots={36=>ActualItem[item=Reference{ResourceKey[minecraft:item / minecraft:diamond_helmet]=minecraft:diamond_helmet}, count=1, components=HashedPatchMap[addedComponents={}, removedComponents=[]]]}, carriedItem=<empty>]
+Fabric + U0addons 0.5.0-dev + observation
+QRELOAD 33
+QENV true false
+QSHOT 22 620x380
+QPACKET 10328 ServerboundChatCommandPacket[command=skills]
+QNATIVE 25 234 93
+QNATIVE 25 234 93
+QNATIVE 25 260 93
+QNATIVE 25 234 284
+QNATIVE 25 234 284
+QPACKET 10561 ServerboundChatCommandPacket[command=collection]
+QPACKET 10807 ServerboundChatCommandPacket[command=is]
+QPACKET 11163 ServerboundChatCommandPacket[command=warp garden]
+QNATIVE 42 408 117
+QNATIVE 42 411 142
+QPACKET 11410 ServerboundChatCommandPacket[command=warp dungeon_hub]
+QCARRY 1 minecraft:diamond
+QSHOT 57 620x380
+QUI 复制
+QUI 删除
+QUI 保存
+QSAVE 2 33 90 24
+QSHOT 83 620x380
+QUI 选择 SkyBlock 物品
+QUI 切换到原版
+QVANILLA 224
+QUI 切换到 SkyBlock
+QSHOT 107 620x380
+QUI Hyperion
+QUI 选择
+QUI 应用
+QUI 保存
+QPICK [minecraft:custom_data={id:"HYPERION"}]
+QICONS failed 0
+QUI ＋ 添加按钮
+QUI ＋ 添加按钮
+QUI ＋ 添加按钮
+QUI ＋ 添加按钮
+QUI ＋ 添加按钮
+QUI ＋ 添加按钮
+QUI ＋ 添加按钮
+QUI ＋ 添加按钮
+QUI ＋ 添加按钮
+QSHOT 132 620x380
+QOFFSET 3
+QWHEEL 2
+QTRACK 0
+QDRAG 3
+QUI 取消
+QCHILD class net.minecraft.client.gui.components.ImageButton 326 168
+QSHOT 160 620x380
+QPACKET 17508 ServerboundChatCommandPacket[command=skills]
+QNATIVE 169 415 160
+QPACKET 17711 ServerboundContainerClickPacket[containerId=0, stateId=1, slotNum=-999, buttonNum=0, containerInput=THROW, changedSlots={}, carriedItem=<empty>]
+QNATIVE 173 337 156
+QSHOT 183 827x507
+QPACKET 18456 ServerboundContainerClickPacket[containerId=0, stateId=1, slotNum=-999, buttonNum=0, containerInput=THROW, changedSlots={}, carriedItem=<empty>]
+QNATIVE 188 337 156
+QPACKET 18552 net.minecraft.network.protocol.game.ServerboundContainerClosePacket@22164cf0
+QUI 导航
+QUI 配置快速导航
+QUI 打开布局编辑器
+QUI 编辑
+QNARROW OK
+QSHOT 217 827x507
+QPACKET 19909 ServerboundChatCommandPacket[command=skills]
+QNATIVE 217 337 159
+QPACKET 20558 ServerboundChatCommandPacket[command=skills]
+QNATIVE 230 227 108
+QNATIVE 230 252 108
+QNATIVE 230 277 108
+QNATIVE 230 302 108
+QNATIVE 230 327 108
+QNATIVE 230 352 108
+QNATIVE 230 377 108
+QNATIVE 230 227 298
+QNATIVE 230 227 298
+QNATIVE 230 252 298
+QNATIVE 230 252 298
+QNATIVE 230 277 298
+QNATIVE 230 277 298
+QNATIVE 230 302 298
+QNATIVE 230 302 298
+QNATIVE 230 327 298
+QNATIVE 230 352 298
+QNATIVE 230 377 298
+QPACKET 20807 ServerboundChatCommandPacket[command=collection]
+QPACKET 21053 ServerboundChatCommandPacket[command=pets]
+QPACKET 21257 ServerboundChatCommandPacket[command=armor]
+QPACKET 21462 ServerboundChatCommandPacket[command=sacks]
+QPACKET 21707 ServerboundChatCommandPacket[command=accessories]
+QPACKET 21910 ServerboundChatCommandPacket[command=storage]
+QPACKET 22154 ServerboundChatCommandPacket[command=is]
+QPACKET 22358 ServerboundChatCommandPacket[command=warp garden]
+QPACKET 22561 ServerboundChatCommandPacket[command=hub]
+QPACKET 22804 ServerboundChatCommandPacket[command=warp dungeon_hub]
+QPACKET 23010 ServerboundChatCommandPacket[command=ah]
+QPACKET 23253 ServerboundChatCommandPacket[command=bz]
+QPACKET 23503 ServerboundChatCommandPacket[command=craft]
+QPACKET 24507 ServerboundChatCommandPacket[command=skills]
+QNATIVE 309 227 108
+QNATIVE 309 253 108
+QPACKET 24507 net.minecraft.network.protocol.game.ServerboundContainerClosePacket@2e4111ff
+QPACKET 25210 net.minecraft.network.protocol.game.ServerboundContainerClosePacket@774162a2
+QPACKET 25213 ServerboundChatCommandPacket[command=warp dungeon_hub]
+QNATIVE 323 405 155
+QCLOSE true
+QPACKET 25860 ServerboundContainerClickPacket[containerId=0, stateId=1, slotNum=36, buttonNum=0, containerInput=PICKUP, changedSlots={36=><empty>}, carriedItem=ActualItem[item=Reference{ResourceKey[minecraft:item / minecraft:diamond_helmet]=minecraft:diamond_helmet}, count=1, components=HashedPatchMap[addedComponents={}, removedComponents=[]]]]
+QNATIVE 336 230 269
+QPACKET 26306 ServerboundContainerClickPacket[containerId=0, stateId=1, slotNum=36, buttonNum=0, containerInput=PICKUP, changedSlots={36=>ActualItem[item=Reference{ResourceKey[minecraft:item / minecraft:diamond_helmet]=minecraft:diamond_helmet}, count=1, components=HashedPatchMap[addedComponents={}, removedComponents=[]]]}, carriedItem=<empty>]
+QNATIVE 345 230 269
+QSLOT 0 minecraft:air
+QPACKET 26453 net.minecraft.network.protocol.game.ServerboundContainerClosePacket@5227ab13
+QWORLD ResourceKey[minecraft:dimension / minecraft:the_nether] true
+QBACK ResourceKey[minecraft:dimension / minecraft:overworld]
+QDISCONNECTED
+QRECONNECT false
+QPACKET 34304 ServerboundContainerClickPacket[containerId=0, stateId=1, slotNum=-999, buttonNum=0, containerInput=THROW, changedSlots={}, carriedItem=<empty>]
+QNATIVE 462 229 108

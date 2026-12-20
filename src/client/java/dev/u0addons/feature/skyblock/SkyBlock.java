@@ -20,7 +20,7 @@ public final class SkyBlock {
             || (brand!=null && brand.contains("Hypixel BungeeCord")) || hasStats.getAsBoolean();
     }
 
-    static boolean active(Minecraft client) {
+    public static boolean active(Minecraft client) {
         if (client.player==null || client.level==null) return false;
         return switch(LocationFeed.current()) {
             case UNKNOWN -> sidebar(client)!=null;

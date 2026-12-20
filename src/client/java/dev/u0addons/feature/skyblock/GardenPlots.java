@@ -24,7 +24,7 @@ public final class GardenPlots implements Feature {
     final Setting<Integer> dx,dy;
     final Setting<Boolean> close;
     final PlotBook book=new PlotBook();
-    private final PlotCommands commands=new PlotCommands();
+    private final PlotCommands commands=PlotCommands.SHARED;
     private Object profileApi;
     private java.lang.reflect.Method profileId;
     private UUID current;
@@ -36,6 +36,8 @@ public final class GardenPlots implements Feature {
         dy=Setting.range(config,"plots.y","上下偏移",0,-1000,1000,1);
         close=Setting.toggle(config,"plots.close","传送后关屏",false);
     }
+    public int horizontalOffset() { return dx.get(); }
+    public int verticalOffset() { return dy.get(); }
     public List<HudWidget> widgets() { return List.of(); }
     public List<Setting<?>> settings() { return List.of(close,dx,dy); }
     public static int number(int slot) { return NUMBERS[slot]; }
@@ -70,13 +72,13 @@ public final class GardenPlots implements Feature {
 
     private void profile(UUID id) {
         if (id==null || id.equals(current) || id.equals(new UUID(0,0))) return;
-        commands.clear();
+        commands.cancel(this);
         current=id;
         book.select(id);
     }
 
     @Override public void clearWorld() {
-        commands.clear();
+        commands.cancel(this);
         book.clear();
         current=null;
         apiKnown=false;
@@ -92,7 +94,6 @@ public final class GardenPlots implements Feature {
         }
         inGarden=true;
         refreshProfile();
-        commands.tick(Util.getMillis(),client.player.connection::sendCommand);
     }
 
     void refreshProfile() {
@@ -114,7 +115,12 @@ public final class GardenPlots implements Feature {
         if (client.player==null || gardenArea(client)==null || !(client.gui.screen() instanceof InventoryScreen)) return;
         if (command.length()>256 || command.chars().anyMatch(Character::isISOControl)) return;
         if (teleport && close.get()) client.gui.screen().onClose();
-        commands.click(command,Util.getMillis(),client.player.connection::sendCommand);
+        var level=client.level;
+        var profile=current;
+        commands.click(this,command,Util.getMillis(),()->{
+            if (level!=client.level || gardenArea(client)==null) return false;
+            return Objects.equals(profile,current);
+        },client.player.connection::sendCommand);
     }
 
     public static void register(ModuleRegistry modules) {
@@ -155,7 +161,7 @@ public final class GardenPlots implements Feature {
         });
     }
 
-    private static boolean visible(Minecraft client) {
+    public static boolean visible(Minecraft client) {
         return client.player!=null && !client.gui.hud.isHidden() && client.player.containerMenu.getCarried().isEmpty()
             && !client.player.getRecipeBook().isOpen(RecipeBookType.CRAFTING) && gardenArea(client)!=null;
     }

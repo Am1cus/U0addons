@@ -1,1 +1,1 @@
-{"required":true,"package":"dev.u0addons.mixin","compatibilityLevel":"JAVA_25","client":["HudAccess","TabAccess","OverlayDisplay"]}
+{"required":true,"package":"dev.u0addons.mixin","compatibilityLevel":"JAVA_25","client":["HudAccess","TabAccess","OverlayDisplay","NavLayers","ContainerBounds"]}

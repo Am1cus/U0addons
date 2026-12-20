@@ -30,6 +30,7 @@ public final class U0addonsClient implements ClientModInitializer {
         dev.u0addons.feature.skyblock.LocationFeed.register();
         dev.u0addons.feature.skyblock.StatusDisplay.register(modules);
         dev.u0addons.feature.skyblock.GardenPlots.register(modules);
+        dev.u0addons.feature.nav.Navigation.register(modules);
         HudElementRegistry.attachElementAfter(VanillaHudElements.ARMOR_BAR,
             Identifier.fromNamespaceAndPath("u0addons", "hud"), (graphics, delta) -> {
                 var client = Minecraft.getInstance();
@@ -46,9 +47,13 @@ public final class U0addonsClient implements ClientModInitializer {
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             if (world != client.level) {
                 modules.clearWorld();
+                dev.u0addons.feature.skyblock.PlotCommands.SHARED.clear();
                 world = client.level;
             }
-            if (client.player != null) modules.tick();
+            if (client.player != null) {
+                modules.tick();
+                dev.u0addons.feature.skyblock.PlotCommands.SHARED.tick(net.minecraft.util.Util.getMillis(),client.player.connection::sendCommand);
+            }
             while (menu.consumeClick()) {
                 if (client.player != null && client.gui.screen() == null && client.gui.overlay() == null) {
                     client.gui.setScreen(new HudMenuScreen(menu, modules));

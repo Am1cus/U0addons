@@ -2,6 +2,8 @@ package dev.u0addons;
 
 import dev.u0addons.config.ConfigStore;
 import dev.u0addons.feature.skyblock.*;
+import dev.u0addons.feature.nav.NavItem;
+import dev.u0addons.feature.nav.Navigation.Box;
 import dev.u0addons.hud.HudLayout;
 import dev.u0addons.module.ModuleRegistry;
 import net.minecraft.network.chat.Component;
@@ -70,12 +72,45 @@ public final class ModelCheck {
         queue.clear();
         queue.tick(1700,actions::add);
         require(actions.size()==3,"stale Garden action");
+        var owner=new Object();
+        queue.click("desk",2000,actions::add);
+        queue.click(owner,"ah",2001,()->true,actions::add);
+        queue.click("plottp barn",2002,actions::add);
+        queue.cancel(owner);
+        queue.tick(2201,actions::add);
+        require(actions.subList(3,5).equals(List.of("desk","plottp barn")),"independent cancellation");
+        queue.click(owner,"bz",2202,()->false,actions::add);
+        queue.tick(2500,actions::add);
+        require(actions.size()==5,"stale navigation");
+        var defaults=NavItem.defaults();
+        require(defaults.stream().map(NavItem::normalized).toList().equals(List.of("skills","collection","pets",
+            "armor","sacks","accessories","storage","is","warp garden","hub","warp dungeon_hub","ah","bz","craft")),"upstream order");
+        for(int i=0;i<14;i++) require(defaults.get(i).confirm==(i>=7 && i<=10),"double click defaults");
+        require("(2/3) Pets".matches(defaults.get(2).title),"menu regex");
+        var nav=new NavItem();
+        var bounds=new Box(100,80,176,166);
+        require(bounds.tab(0).equals(new Box(100,52,26,32)) && bounds.tab(13).equals(new Box(250,242,26,32)),"tabs");
+        var coords=List.of(new Box(108,80,22,22),new Box(284,80,22,22),new Box(108,246,22,22),
+            new Box(284,246,22,22),new Box(196,163,22,22));
+        for(int i=0;i<5;i++) { nav.anchor=i;require(bounds.place(nav).equals(coords.get(i)),"anchor"); }
+        for(String invalid:List.of("","/","hello","/ah\n/bz","//cmd","/"+"x".repeat(256))) {
+            nav.command=invalid;
+            require(nav.normalized().isEmpty(),"reject invalid command");
+        }
         Path dir=Files.createTempDirectory("u0-config-");
         Path file=dir.resolve("layout.properties");
         try {
             Files.writeString(file,"mask.x=NaN\nmask.y=0.7\nmask.percent=123\nmask.enabled=false\nfuture=keep\n");
             var config=new ConfigStore(file);
             var modules=new ModuleRegistry(config);
+            require(modules.entries().stream().noneMatch(ModuleRegistry.Entry::active),"navigation default off");
+            var custom=new ArrayList<NavItem>();
+            for(int i=0;i<300;i++) custom.add(new NavItem());
+            require(NavItem.save(config,defaults,custom),"save navigation");
+            var restoredNav=NavItem.load(new ConfigStore(file),true);
+            require(restoredNav.size()==300 && restoredNav.stream().map(i->i.id).distinct().count()==300
+                && restoredNav.get(200).id.equals(custom.get(200).id),"large layout IDs");
+            require(NavItem.load(new ConfigStore(file),false).get(4).icon.components.equals(defaults.get(4).icon.components),"profile preserved");
             var isolated = new ConfigStore(dir.resolve("dev.properties"));
             class TestFeature implements dev.u0addons.module.Feature {
                 int ticks, starts, stops, resets;
