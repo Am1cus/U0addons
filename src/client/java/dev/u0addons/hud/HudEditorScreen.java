@@ -48,7 +48,7 @@ public final class HudEditorScreen extends Screen {
             var b = boxes.get(widget);
             g.outline(b.x(), b.y(), b.width(), b.height(), widget == selected ? 0xff65e4cd : 0xff97abc3);
         }
-        int y = my > height / 2 ? 6 : height - 38;
+        int y = my < 44 ? height / 2 - 16 : 6;
         g.fill(width / 2 - 149, y, width / 2 + 149, y + 32, 0xeb101925);
         String heading = selected == null ? "HUD 布局" : selected.label() + "  ·  " + selected.layout().percent.get() + "%"
             + (registry.active(selected) ? "" : "  ·  已关闭");

@@ -11,6 +11,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 
 public final class HudMenuScreen extends Panel {
@@ -23,6 +24,8 @@ public final class HudMenuScreen extends Panel {
     private Entry selected;
     private boolean detail=true,compact,focusSearch,skipSlash;
     private int x,y,w,h,left,top,right,rw,listStart,settingStart,listRows,settingRows;
+    private int trackTop,trackHeight,thumbHeight,settingLimit;
+    private double grabOffset=-1;
     private List<Entry> results;
     private Setting<?> popup;
     private final List<Label> labels = new ArrayList<>();
@@ -41,6 +44,7 @@ public final class HudMenuScreen extends Panel {
     protected void init() {
         if (background==null) background=new Background(modules.config);
         labels.clear();
+        settingLimit=0;
         w=Math.min(width-12,480);
         h=Math.min(height-10,294);
         x=(width-w)/2;
@@ -150,7 +154,13 @@ public final class HudMenuScreen extends Panel {
         start+=19;
         int spacing=Math.clamp((y+h-19-start)/4,20,26);
         settingRows=Math.max(1,(y+h-19-start)/spacing);
-        settingStart=Math.clamp(settingStart,0,Math.max(0,settings.size()-settingRows));
+        settingLimit=Math.max(0,settings.size()-settingRows);
+        settingStart=Math.clamp(settingStart,0,settingLimit);
+        if (settingLimit>0 && popup==null) {
+            trackTop=start;
+            trackHeight=(settingRows-1)*spacing+16;
+            thumbHeight=Math.max(8,trackHeight*settingRows/settings.size());
+        } else grabOffset=-1;
         if (popup!=null) buildPopup(start);
         else for (int i=0;i<Math.min(settingRows,settings.size()-settingStart);i++)
             control(settings.get(i+settingStart),start+i*spacing);
@@ -227,7 +237,7 @@ public final class HudMenuScreen extends Panel {
         g.fill(x,y,x+w,y+h,BASE);
         g.outline(x,y,w,h,LINE);
         text(g,"U0addons",x+9,y+10,MINT);
-        text(g,"0.3.0",x+63,y+10,DIM);
+        text(g,"0.4.0",x+63,y+10,DIM);
         g.fill(x+1,y+1,x+3,y+26,MINT);
         g.fill(x+1,y+27,x+w-1,y+28,LINE);
         if (!compact) g.fill(x+left,y+28,x+left+1,y+h-18,LINE);
@@ -250,15 +260,68 @@ public final class HudMenuScreen extends Panel {
             int offset=top+44+listStart*(track-bar)/(results.size()-listRows);
             g.fill(x+left-5,offset,x+left-3,offset+bar,MINT);
         }
+        if (hasScroll()) {
+            int sx=x+w-6,sy=thumbTop();
+            g.fill(sx,trackTop,sx+2,trackTop+trackHeight,LINE);
+            boolean hover=overScroll(mx,my) || grabOffset>=0;
+            g.fill(sx-(hover?1:0),sy,sx+(hover?3:2),sy+thumbHeight,MINT);
+        }
         for (var l:labels) text(g,l.text,l.x,l.y,l.color);
         super.extractRenderState(g,mx,my,delta);
+    }
+
+    private boolean hasScroll() {
+        return showDetails() && popup==null && settingLimit>0;
+    }
+
+    private int thumbTop() {
+        return trackTop+Math.round((trackHeight-thumbHeight)*(float)settingStart/settingLimit);
+    }
+
+    private boolean overScroll(double mx,double my) {
+        return hasScroll() && mx>=x+w-9 && mx<x+w-1 && my>=trackTop && my<trackTop+trackHeight;
+    }
+
+    private void scrollTo(double my) {
+        double fraction=(my-trackTop-grabOffset)/(trackHeight-thumbHeight);
+        int next=(int)Math.round(Math.clamp(fraction,0,1)*settingLimit);
+        if (next!=settingStart) {
+            settingStart=next;
+            refresh=true;
+        }
+    }
+
+    @Override
+    public boolean mouseClicked(MouseButtonEvent event,boolean twice) {
+        if (event.button()!=InputConstants.MOUSE_BUTTON_LEFT || !overScroll(event.x(),event.y()))
+            return super.mouseClicked(event,twice);
+        double offset=event.y()-thumbTop();
+        grabOffset=offset>=0 && offset<thumbHeight?offset:thumbHeight/2.0;
+        scrollTo(event.y());
+        return true;
+    }
+
+    @Override
+    public boolean mouseDragged(MouseButtonEvent event,double dx,double dy) {
+        if (grabOffset<0 || event.button()!=InputConstants.MOUSE_BUTTON_LEFT)
+            return super.mouseDragged(event,dx,dy);
+        scrollTo(event.y());
+        return true;
+    }
+
+    @Override
+    public boolean mouseReleased(MouseButtonEvent event) {
+        if (grabOffset<0 || event.button()!=InputConstants.MOUSE_BUTTON_LEFT) return super.mouseReleased(event);
+        grabOffset=-1;
+        return true;
     }
 
     public boolean mouseScrolled(double mx,double my,double horizontal,double vertical) {
         if(vertical==0 || popup!=null) return false;
         int d=vertical>0?-1:1;
-        if(showList() && mx<x+left) listStart+=d;
-        else settingStart+=d;
+        if(showList() && (compact || mx<x+left)) listStart+=d;
+        else if (hasScroll()) settingStart=Math.clamp(settingStart+d,0,settingLimit);
+        else return false;
         refresh=true;
         return true;
     }

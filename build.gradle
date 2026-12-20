@@ -4,7 +4,7 @@ plugins {
 }
 
 group = 'dev.u0addons'
-version = '0.3.0'
+version = '0.4.0'
 
 loom {
     splitEnvironmentSourceSets()
@@ -89,3 +89,12 @@ check.dependsOn checkClientModel
     }
     check.dependsOn name
 }
+
+tasks.register('testSources', Zip) {
+    archiveClassifier = 'sources'
+    destinationDirectory = layout.buildDirectory.dir('distributions')
+    from 'src', { into 'src' }
+    from 'gradle', { into 'gradle' }
+    from 'gradlew', 'gradlew.bat', 'build.gradle', 'settings.gradle', 'gradle.properties', 'THIRD_PARTY.md', 'README.md'
+}
+build.dependsOn testSources

@@ -6,15 +6,22 @@ public final class HudLayout {
     public final Setting<Double> x, y;
     public final Setting<Integer> percent;
 
+    private Setting<Boolean> anchored;
+    public Setting<Boolean> anchor(ConfigStore config,String id) {
+        anchored=Setting.toggle(config,id+".anchor","快捷栏定位",true);
+        return anchored;
+    }
+
     public HudLayout(ConfigStore config, String id, double left, double top, int scale) {
         x = Setting.position(config,id+".x",left);
         y = Setting.position(config,id+".y",top);
         percent = Setting.range(config,id+".percent","组件缩放",scale,50,200,10);
     }
 
-    public void reset() { x.reset(); y.reset(); percent.reset(); }
+    public void reset() { x.reset(); y.reset(); percent.reset(); if (anchored!=null) anchored.reset(); }
 
     public void move(double left, double top, int freeWidth, int freeHeight) {
+        if (anchored!=null) anchored.set(false);
         x.set(Math.clamp(left / Math.max(1, freeWidth), 0, 1));
         y.set(Math.clamp(top / Math.max(1, freeHeight), 0, 1));
     }

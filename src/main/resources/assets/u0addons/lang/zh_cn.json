@@ -1,4 +1,11 @@
 {
   "key.category.u0addons.general": "U0addons",
-  "key.u0addons.menu": "打开 HUD 菜单"
+  "key.u0addons.menu": "打开 HUD 菜单",
+  "u0addons.gardenPlots.tp": "点击传送至目标！",
+  "u0addons.gardenPlots": "花园地皮",
+  "u0addons.gardenPlots.plot": "地皮 - %s",
+  "u0addons.gardenPlots.spawn": "传送至花园出生点",
+  "u0addons.gardenPlots.setSpawn": "设置花园出生点",
+  "u0addons.gardenPlots.pests": "呕！这块地有虫害了！",
+  "u0addons.gardenPlots.openDesk": "打开桌面"
 }
