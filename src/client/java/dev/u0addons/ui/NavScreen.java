@@ -21,8 +21,8 @@ final class NavScreen extends NavPanel {
     private int grabX,grabY,rows;
     private String error="";
 
-    NavScreen(Screen parent,ModuleRegistry modules,boolean custom,boolean layout) {
-        super("导航");
+    NavScreen(Panel parent,ModuleRegistry modules,boolean custom,boolean layout) {
+        super("导航",parent);
         this.parent=parent;
         this.modules=modules;
         this.custom=custom;
@@ -87,7 +87,7 @@ final class NavScreen extends NavPanel {
         if (layout) {
             button(4,y,48,18,"列表",false,()->{layout=false;custom=true;refresh=true;});
             button(55,y,43,18,"添加",true,()->add(new NavItem()));
-            button(101,y,61,18,snap?"吸附 开":"吸附 关",snap,()->{snap=!snap;refresh=true;});
+            toggle(101,y,61,18,"吸附",snap,()->{snap=!snap;refresh=true;});
             if (selected!=null) {
                 int x=width/2-110;
                 button(x,height-22,41,18,"编辑",true,()->edit(selected));
@@ -96,7 +96,7 @@ final class NavScreen extends NavPanel {
                 button(x+132,height-22,41,18,"复位",false,()->{
                     selected.anchor=1;selected.x=8;selected.y=0;
                 });
-                button(x+176,height-22,45,18,selected.enabled?"开启":"关闭",selected.enabled,()->{selected.enabled=!selected.enabled;refresh=true;});
+                toggle(x+176,height-22,45,18,"","启用",selected.enabled,()->{selected.enabled=!selected.enabled;refresh=true;});
             }
             return;
         }
@@ -112,16 +112,17 @@ final class NavScreen extends NavPanel {
         button(left+8,top+h-26,78,18,"＋ 添加按钮",true,()->add(new NavItem()));
         rows=(h-86)/24;
         scrollBar(top+53,rows*24,rows,extra.size());
-        for (int i=offset;i<Math.min(extra.size(),offset+rows);i++) {
+        for (int i=Math.max(0,offset-1);i<Math.min(extra.size(),offset+rows+1);i++) {
             var item=extra.get(i);
             int index=i,x=left+w-176,ry=top+54+(i-offset)*24;
             button(left+34,ry,w-213,20,item.name,selected==item,()->edit(item));
-            button(x,ry,36,20,item.enabled?"开":"关",item.enabled,()->{item.enabled=!item.enabled;refresh=true;});
+            toggle(x,ry,36,20,"","启用",item.enabled,()->{item.enabled=!item.enabled;refresh=true;});
             button(x+39,ry,22,20,"↑",false,()->move(index,-1));
             button(x+64,ry,22,20,"↓",false,()->move(index,1));
             button(x+89,ry,33,20,"复制",false,()->add(item.copy()));
             button(x+125,ry,33,20,"删除",false,()->remove(item));
         }
+        finishRows();
     }
     private Box inv() { return new Box((width-176)/2,(height-166)/2,176,166); }
     private Box tab(int i) {
@@ -141,11 +142,15 @@ final class NavScreen extends NavPanel {
         return extra.stream().anyMatch(other->other!=item && other.enabled && b.overlaps(inv().place(other)));
     }
 
-    public void extractRenderState(GuiGraphicsExtractor g,int mx,int my,float delta) {
+    public void draw(GuiGraphicsExtractor g,int mx,int my,float delta) {
         if (!layout) backdrop(g,"导航  /  "+(custom?"自定义按钮  "+extra.size():"Quick Navigation"));
         if (layout) g.fill(0,0,width,height,0x7709121c);
+        if (!layout && !custom) glass.round(g,width/2-100,top+h/2-40,200,94,FIELD);
         if (layout || !custom) for (int i=0;i<14;i++) preview(g,fixed.get(i),i,tab(i),mx,my,delta);
         if (layout) {
+            glass.round(g,1,1,165,24,BASE);
+            glass.round(g,width-91,1,90,24,BASE);
+            if (selected!=null) glass.round(g,width/2-114,height-25,229,24,BASE);
             var box=inv();
             g.blit(RenderPipelines.GUI_TEXTURED,InventoryScreen.INVENTORY_LOCATION,
                 box.x(),box.y(),0,0,176,166,256,256);
@@ -169,8 +174,8 @@ final class NavScreen extends NavPanel {
             }
             if (dragging && snap) {
                 var b=box.place(selected);
-                g.fill(b.x(),0,b.x()+1,height,0x6065e4cd);
-                g.fill(0,b.y(),width,b.y()+1,0x6065e4cd);
+                g.fill(b.x(),0,b.x()+1,height,net.minecraft.util.ARGB.color(96,accent()));
+                g.fill(0,b.y(),width,b.y()+1,net.minecraft.util.ARGB.color(96,accent()));
             }
             boolean warning=false;
             for (var item:extra) {
@@ -178,26 +183,28 @@ final class NavScreen extends NavPanel {
                 preview(g,item,-1,b,mx,my,delta);
                 boolean bad=conflict(item,b,garden);
                 warning|=bad;
-                if (bad || item==selected) g.outline(b.x()-1,b.y()-1,b.w()+2,b.h()+2,bad?0xffff6262:MINT);
+                if (bad || item==selected) g.outline(b.x()-1,b.y()-1,b.w()+2,b.h()+2,bad?0xffff6262:ink());
             }
             String hint=warning?"红框 · 位置冲突或越界":"左拖移动 · 右键编辑 · 滚轮缩放";
             if (width>=450) {
-                g.fill(width/2-53,4,width/2+109,22,BASE);
+                glass.round(g,width/2-53,4,162,18,BASE);
                 g.centeredText(font,hint,width/2+28,9,warning?0xffff8888:WHITE);
             } else if (warning) text(g,"冲突",167,9,0xffff8888);
-            if (selected!=null && width>=490) text(g,"X "+selected.x+"   Y "+selected.y,8,height-16,MINT);
+            if (selected!=null && width>=490) text(g,"X "+selected.x+"   Y "+selected.y,8,height-16,ink());
         } else if (!custom) {
             g.centeredText(font,"点击标签编辑  ·  暗色表示已关闭",width/2,top+54,DIM);
         } else {
-            for (int i=offset;i<Math.min(extra.size(),offset+rows);i++) {
+            g.enableScissor(left,top+53,left+w,top+53+rows*24);
+            for (int i=Math.max(0,offset-1);i<Math.min(extra.size(),offset+rows+1);i++) {
                 var item=extra.get(i);
-                int y=top+55+(i-offset)*24;
-                if (item.text) text(g,"Aa",left+12,y+5,MINT);
+                int y=top+55+(i-offset)*24+displacement;
+                if (item.text) text(g,"Aa",left+12,y+5,ink());
                 else preview(g,item,-1,new Box(left+9,y,20,20),mx,my,delta);
             }
+            g.disableScissor();
             text(g,"点击名称编辑，保存后生效",left+94,top+h-21,DIM);
         }
-        super.extractRenderState(g,mx,my,delta);
+        super.draw(g,mx,my,delta);
         if (!error.isEmpty()) g.centeredText(font,error,width/2,25,0xffff8888);
     }
 
@@ -205,8 +212,8 @@ final class NavScreen extends NavPanel {
         for (var item:extra.reversed()) if (inv().place(item).hit(x,y)) return item;
         return null;
     }
-    public boolean mouseClicked(MouseButtonEvent e,boolean twice) {
-        if (super.mouseClicked(e,twice)) return true;
+    public boolean click(MouseButtonEvent e,boolean twice) {
+        if (super.click(e,twice)) return true;
         if (!layout && !custom && e.button()==InputConstants.MOUSE_BUTTON_LEFT) {
             for (int i=0;i<14;i++) if (tab(i).hit(e.x(),e.y())) { edit(fixed.get(i)); return true; }
         }
@@ -228,8 +235,8 @@ final class NavScreen extends NavPanel {
             if (Math.abs(value-target)<=3) return target;
         return value;
     }
-    public boolean mouseDragged(MouseButtonEvent e,double dx,double dy) {
-        if (!dragging) return super.mouseDragged(e,dx,dy);
+    public boolean drag(MouseButtonEvent e,double dx,double dy) {
+        if (!dragging) return super.drag(e,dx,dy);
         var inv=inv();
         selected.x=(int)e.x()-grabX;
         selected.y=(int)e.y()-grabY;
@@ -238,12 +245,12 @@ final class NavScreen extends NavPanel {
         selected.y+=Math.clamp(align(b.y(),b.h(),inv.y(),inv.h()),0,Math.max(0,height-b.h()))-b.y();
         return true;
     }
-    public boolean mouseReleased(MouseButtonEvent e) {
+    public boolean release(MouseButtonEvent e) {
         dragging=false;
-        return super.mouseReleased(e);
+        return super.release(e);
     }
-    public boolean mouseScrolled(double x,double y,double dx,double dy) {
-        if (!layout) return super.mouseScrolled(x,y,dx,dy);
+    public boolean scrollAt(double x,double y,double dx,double dy) {
+        if (!layout) return super.scrollAt(x,y,dx,dy);
         var item=hit(x,y);
         if (item==null) return false;
         int step=(int)Math.signum(dy)*2;

@@ -4,6 +4,14 @@
 
 Minecraft 26.3 的 Fabric 客户端视觉模组，面向 Hypixel SkyBlock。安装时需同时安装 Fabric API 0.165.0+26.3。
 
+## [0.6.0 正式版](https://github.com/Am1cus/U0addons/releases/tag/v0.6.0)
+
+进入世界按 **U → 外观**，可分别开关菜单动画和动态模糊，调整速度、模糊强度、不透明度和强调色。外观单独保存，恢复默认不会重置 HUD 配色。升级时移除旧版 U0addons JAR，保留原配置文件。
+
+![设置菜单](docs/settings/menu.png)
+
+本版统一了设置菜单、HUD 编辑工具条、自定义按钮与物品选择器的外观。模糊使用 Minecraft 原版全屏后处理。[查看外观选项](docs/settings/appearance.png) · [本地验收](docs/settings/verification.md)
+
 ## [0.5.0 正式版](https://github.com/Am1cus/U0addons/releases/tag/v0.5.0)
 
 进入世界，按 **U → 导航**。Quick Navigation 和 Custom Buttons 分别开启，初始均关闭。非创造模式下，前者在 SkyBlock 容器显示上下各七个标签，后者仅在背包显示。无需安装 Skyblocker 或 NA。继续使用位置事件和中转侧栏识别。
@@ -57,7 +65,7 @@ Current Mask 默认在所有世界显示自己的头盔图标和原版名称。�
 ./gradlew runClient
 ```
 
-构建产物位于 `build/libs/u0addons-0.5.0.jar`。启动开发客户端后在 `run/logs/latest.log` 中搜索 `U0addons client initialized`。首次运行需下载游戏资源。
+构建产物位于 `build/libs/u0addons-0.6.0.jar`。启动开发客户端后在 `run/logs/latest.log` 中搜索 `U0addons client initialized`。首次运行需下载游戏资源。
 
 构建包含 `checkClientModel`，检查配置兼容、异常写入、收藏、占位项和多组件布局、属性解析、地块映射。测试类不打包。测试会故意构造写入失败及非法转义，相关两条警告为预期结果。
 

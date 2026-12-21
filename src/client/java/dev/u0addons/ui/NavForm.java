@@ -4,8 +4,6 @@ import dev.u0addons.feature.nav.*;
 import java.util.*;
 import java.util.function.*;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.components.EditBox;
-import net.minecraft.network.chat.Component;
 
 final class NavForm extends NavPanel {
     private final NavScreen parent;
@@ -19,7 +17,7 @@ final class NavForm extends NavPanel {
     private QuickNavButton preview;
 
     NavForm(NavScreen parent,NavItem item,int index,Consumer<NavItem> done) {
-        super("编辑按钮");
+        super("编辑按钮",parent);
         this.parent=parent;
         this.index=index;
         this.done=done;
@@ -43,7 +41,7 @@ final class NavForm extends NavPanel {
         labels.add(name);
         int col=i%2,row=i/2,cw=(w-20)/2;
         int x=left+8+col*cw,y=top+43+row*pitch;
-        var box=addRenderableWidget(new EditBox(font,x,y,cw-6,Math.min(17,pitch-11),Component.literal(name)));
+        var box=addRenderableWidget(new Input(x,y,cw-6,Math.min(17,pitch-11),name));
         box.setMaxLength(65536);
         box.setValue(numbers.getOrDefault(name,value));
         box.setResponder(v->{setter.accept(v);preview=null;error="";});
@@ -85,14 +83,14 @@ final class NavForm extends NavPanel {
         int rowWidth=2*((w-20)/2)-6;
         int gap=index<0?3+Math.floorMod(-rowWidth,3):3;
         int step=index<0?(rowWidth+gap)/3:(w-14)/4;
-        button(x,y,step-gap,17,draft.enabled?"已开启":"已关闭",draft.enabled,()->{draft.enabled=!draft.enabled;refresh=true;});
-        button(x+step,y,step-gap,17,draft.confirm?"双击确认":"单击执行",draft.confirm,()->{draft.confirm=!draft.confirm;refresh=true;});
+        toggle(x,y,step-gap,17,"启用",draft.enabled,()->{draft.enabled=!draft.enabled;refresh=true;});
+        toggle(x+step,y,step-gap,17,"双击确认",draft.confirm,()->{draft.confirm=!draft.confirm;refresh=true;});
         if (index<0) {
             button(x+step*2,y,rowWidth-step*2,17,draft.text?"纯文字":"图标",true,()->{
                 draft.text=!draft.text;numbers.clear();refresh=true;
                 if(draft.text && draft.width==22) draft.width=80;
             });
-            if (!draft.text) button(x+step*2,y+20,rowWidth-step*2,17,"背景 "+(draft.background?"开":"关"),draft.background,()->{draft.background=!draft.background;refresh=true;});
+            if (!draft.text) toggle(x+step*2,y+20,rowWidth-step*2,17,"背景",draft.background,()->{draft.background=!draft.background;refresh=true;});
         }
         if (!draft.text) {
             int pickerX=index<0?x:x+step*2;
@@ -112,7 +110,7 @@ final class NavForm extends NavPanel {
         button(left+w-100,top+h-23,43,17,"取消",false,this::onClose);
         button(left+w-53,top+h-23,45,17,"应用",true,this::apply);
     }
-    public void extractRenderState(GuiGraphicsExtractor g,int mx,int my,float delta) {
+    public void draw(GuiGraphicsExtractor g,int mx,int my,float delta) {
         backdrop(g,index<0?"编辑自定义按钮":"Quick Navigation  /  "+(index+1));
         for (int i=0;i<labels.size();i++) {
             String label=labels.get(i);
@@ -124,7 +122,7 @@ final class NavForm extends NavPanel {
             preview.setPosition(left+w-8-preview.getWidth(),top+1);
             preview.extractRenderState(g,mx,my,delta);
         }
-        super.extractRenderState(g,mx,my,delta);
-        if (!error.isEmpty()) text(g,error,left+80,top+h-18,0xffff8888);
+        super.draw(g,mx,my,delta);
+        if (!error.isEmpty()) fit(g,error,left+80,top+h-18,w-184,RED);
     }
 }

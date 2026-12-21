@@ -27,7 +27,7 @@ final class BackgroundScreen extends Panel {
     private int x,y;
 
     BackgroundScreen(HudMenuScreen parent,ConfigStore config) {
-        super("菜单背景");
+        super("菜单背景",parent.style);
         this.parent=parent;
         this.config=config;
     }
@@ -55,16 +55,15 @@ final class BackgroundScreen extends Panel {
         if (!files.isEmpty()) image.load(files.getFirst(),true);
     }
 
-    public void extractRenderState(GuiGraphicsExtractor g,int mx,int my,float delta) {
+    public void draw(GuiGraphicsExtractor g,int mx,int my,float delta) {
         image.draw(g);
-        g.fill(x,y,x+186,y+160,BASE);
-        g.outline(x,y,186,160,LINE);
-        text(g,"菜单背景",x+9,y+9,MINT);
+        glass.window(g,x,y,186,160,style);
+        text(g,"菜单背景",x+9,y+9,ink());
         text(g,image.message!=null?image.message:image.present()?"本地图片":"默认游戏画面",x+9,y+47,DIM);
         text(g,"图片适配",x+9,y+66,WHITE);
         text(g,"背景暗度",x+9,y+90,WHITE);
         text(g,"仅在菜单中显示 · Esc 取消",x+9,y+113,DIM);
-        super.extractRenderState(g,mx,my,delta);
+        super.draw(g,mx,my,delta);
     }
 
     public void onClose() { minecraft.gui.setScreen(parent); }

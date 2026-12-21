@@ -1,6 +1,8 @@
 package dev.u0addons.hud;
 
 import dev.u0addons.module.ModuleRegistry;
+import dev.u0addons.ui.Appearance;
+import dev.u0addons.ui.Glass;
 import java.util.List;
 
 import com.mojang.blaze3d.platform.InputConstants;
@@ -13,6 +15,8 @@ import net.minecraft.network.chat.Component;
 
 public final class HudEditorScreen extends Screen {
     private final Screen parent;
+    private final Appearance appearance;
+    private final Glass glass=new Glass();
     private final Map<HudWidget, HudLayout.Box> boxes = new HashMap<>();
     private HudWidget dragging;
     private double offsetX, offsetY;
@@ -23,6 +27,7 @@ public final class HudEditorScreen extends Screen {
     public HudEditorScreen(Screen parent, ModuleRegistry registry) {
         super(Component.literal("HUD 布局"));
         this.parent = parent;
+        appearance=new Appearance(registry.config);
         this.registry = registry;
         widgets = registry.widgets();
     }
@@ -31,6 +36,16 @@ public final class HudEditorScreen extends Screen {
     protected void init() {
         dragging = null;
         boxes.clear();
+    }
+
+    @Override
+    protected void extractBlurredBackground(GuiGraphicsExtractor g) {
+        appearance.blur(g,1);
+    }
+
+    @Override
+    protected void extractMenuBackground(GuiGraphicsExtractor g) {
+        g.fill(0,0,width,height,0x40070b14);
     }
 
     private HudWidget at(double x, double y) {
@@ -46,14 +61,14 @@ public final class HudEditorScreen extends Screen {
         var selected = dragging != null ? dragging : at(mx, my);
         for (var widget : widgets) {
             var b = boxes.get(widget);
-            g.outline(b.x(), b.y(), b.width(), b.height(), widget == selected ? 0xff65e4cd : 0xff97abc3);
+            g.outline(b.x(), b.y(), b.width(), b.height(), widget == selected ? appearance.accent() : 0xff97abc3);
         }
         int y = my < 44 ? height / 2 - 16 : 6;
-        g.fill(width / 2 - 149, y, width / 2 + 149, y + 32, 0xeb101925);
+        glass.window(g,width/2-149,y,298,32,appearance);
         String heading = selected == null ? "HUD 布局" : selected.label() + "  ·  " + selected.layout().percent.get() + "%"
             + (registry.active(selected) ? "" : "  ·  已关闭");
-        g.centeredText(font, heading, width / 2, y + 5, 0xff65e4cd);
-        g.centeredText(font, "左键拖动   滚轮缩放   右键重置   Esc 保存返回", width / 2, y + 18, 0xfff1f6ff);
+        g.centeredText(font, heading, width / 2, y + 5, 0xfff5f6fc);
+        g.centeredText(font, "左键拖动   滚轮缩放   右键重置   Esc 保存返回", width / 2, y + 18, 0xffbcc2d0);
     }
 
     @Override

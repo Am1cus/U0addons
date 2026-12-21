@@ -17,6 +17,7 @@ public final class ModelCheck {
 
     public static void main(String[] args) throws Exception {
         dev.u0addons.puzzle.PuzzleChecks.run();
+        dev.u0addons.ui.AppearanceChecks.run();
         require(SkyBlock.matches("mc.hypixel.net:25565",null,"§aSKYBLOCK",()->false),"direct");
         require(SkyBlock.matches("relay.example","Hypixel BungeeCord","SKYBLOCK CO-OP",()->false),"relay brand");
         require(SkyBlock.matches("relay.example:25565",null,"SKYBLOCK",()->true),"relay pack");

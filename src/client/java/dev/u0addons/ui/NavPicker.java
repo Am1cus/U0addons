@@ -53,7 +53,7 @@ final class NavPicker extends NavPanel {
     private EditBox search;
 
     NavPicker(NavForm parent,Consumer<Icon> done) {
-        super("选择 SkyBlock 物品");
+        super("选择 SkyBlock 物品",parent);
         this.parent=parent;this.done=done;
     }
     public void onClose() { minecraft.gui.setScreen(parent); }
@@ -62,37 +62,38 @@ final class NavPicker extends NavPanel {
     protected void init() {
         frame(430,298);
         if (search==null) {
-            search=new EditBox(font,0,0,100,18,Component.literal("搜索"));
+            search=new Input(0,0,100,18,"搜索");
             search.setResponder(this::filter);
         }
         button(left+w-100,top+4,92,17,showVanilla?"切换到 SkyBlock":"切换到原版",false,this::switchSource);
-        search.setHint(Component.literal("搜索名称或物品 ID"));
+        search.setHint(Component.literal("搜索名称或物品 ID").withColor(DIM & 0xffffff));
         search.setPosition(left+8,top+25);
         search.setWidth(w-16);
         addRenderableWidget(search);
         int cols=(w-28)/20,rows=(h-78)/20;
         scrollBar(top+48,rows*20,rows,(results.size()+cols-1)/cols);
-        for (int i=0;i<cols*rows && offset*cols+i<results.size();i++) {
+        for (int i=offset==0?0:-cols;i<cols*(rows+1) && offset*cols+i<results.size();i++) {
             var row=results.get(offset*cols+i);
             ItemStack stack=icon(row).stack();
-            var cell=new Action(left+8+i%cols*20,top+48+i/cols*20,20,20,row[0],false,()->selected=row) {
+            var cell=new Action(left+8+Math.floorMod(i,cols)*20,top+48+Math.floorDiv(i,cols)*20,20,20,row[0],false,()->selected=row) {
                 protected void extractContents(GuiGraphicsExtractor g,int mx,int my,float delta) {
                     g.item(stack,getX()+2,getY()+2);
-                    if (selected==row || isHovered()) g.fill(getX(),getY(),getX()+20,getY()+20,selected==row?0x3000ff00:0x20ffffff);
+                    if (isHovered()) hint(row[0]+"  "+row[1]);
+                    if (selected==row || isHovered()) glass.round(g,getX(),getY(),20,20,selected==row?net.minecraft.util.ARGB.color(70,accent()):LINE);
                 }
             };
-            cell.setTooltip(Tooltip.create(Component.literal(row[0]+"  "+row[1])));
             addRenderableWidget(cell);
         }
+        finishRows();
         button(left+w-100,top+h-23,43,17,"取消",false,this::onClose);
         button(left+w-53,top+h-23,45,17,"选择",true,()->{
             if (selected!=null) { done.accept(icon(selected));onClose(); }
         });
     }
     protected void setInitialFocus() { setInitialFocus(search); }
-    public void extractRenderState(GuiGraphicsExtractor g,int mx,int my,float delta) {
+    public void draw(GuiGraphicsExtractor g,int mx,int my,float delta) {
         backdrop(g,(showVanilla?"Minecraft":"SkyBlock")+"  /  "+results.size());
-        if (selected!=null) text(g,font.plainSubstrByWidth(selected[0],w-120),left+8,top+h-18,WHITE);
-        super.extractRenderState(g,mx,my,delta);
+        if (selected!=null) fit(g,selected[0],left+8,top+h-18,w-120,WHITE);
+        super.draw(g,mx,my,delta);
     }
 }

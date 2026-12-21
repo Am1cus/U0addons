@@ -91,3 +91,15 @@ LocationFeed 可选适配已安装的 [HypixelDev FabricModAPI](https://github.c
 确认提示移植自[英文](https://github.com/SkyblockerMod/Skyblocker/blob/6549062cd4427d9ceef6fecc7010c6296c14f295/src/main/resources/assets/skyblocker/lang/en_us.json)和[中文](https://github.com/SkyblockerMod/Skyblocker/blob/6549062cd4427d9ceef6fecc7010c6296c14f295/src/main/resources/assets/skyblocker/lang/zh_cn.json)。上游没有独立 quick_nav PNG。优先查 skyblocker:quick_nav，回退到原版创造栏 28 个 GUI sprite。未复制原版贴图。
 
 [NotEnoughUpdates-REPO](https://github.com/NotEnoughUpdates/NotEnoughUpdates-REPO/tree/0e4d84e0223097ffebea99f6d04aae0c9f0bf0dd) 固定 0e4d84e0223097ffebea99f6d04aae0c9f0bf0dd，[MIT](https://github.com/NotEnoughUpdates/NotEnoughUpdates-REPO/blob/0e4d84e0223097ffebea99f6d04aae0c9f0bf0dd/LICENSE)，Copyright (c) 2020 Moulberry，全文见 META-INF/NEU-LICENSE。使用 items、itemsOverlay、constants/petnums.json 和上述 ItemSelectionPopup 的 39 个菜单材质引用。执行 `python3 tools/nav_icons.py /path/to/NEU /path/to/Skyblocker` 可重建 assets/u0addons/nav.json.gz。索引含物品、显示名、ID 和显示组件，头颅按原 URL 统一编码，材质由游戏加载。未打包皮肤图片、上游模组、Dandelion、JGit 或 NEU 运行库。详见[验证记录](docs/0.5.0/verification.md)。
+
+## 0.5.0 后续 · 设置界面设计调研
+
+2026-12-20 核对以下源码。仅参考设计与算法，未复制源码、字体、图标或着色器，未添加运行依赖。
+
+| 项目和固定源码 | 许可及适配结论 |
+| --- | --- |
+| macosui/macos_ui · [开关](https://github.com/macosui/macos_ui/blob/dec19cf6960721f80165ead6c9c19594030b292f/lib/src/buttons/switch.dart) · [侧栏](https://github.com/macosui/macos_ui/blob/dec19cf6960721f80165ead6c9c19594030b292f/lib/src/layout/sidebar/sidebar.dart) | MIT，2026 年仍在维护。Flutter/Dart 组件。参考侧栏最小宽度、滑钮和轨道颜色共用进度，在 Panel 中用原版控件实现。 |
+| motiondivision/motion · [spring.ts](https://github.com/motiondivision/motion/blob/95c12c662dafdc03a923567d930a132b33e585f4/packages/motion-dom/src/animation/generators/spring.ts) | MIT，2026 年仍在维护。TypeScript 动画库。Motion 按临界阻尼方程的解析解更新位置和速度，独立实现 Java 时钟及反向过渡。 |
+| Motschen/Blur · [MixinOptions](https://github.com/Motschen/Blur/blob/7f57397e5dd2c00d3a129bfcb4cd0bb3c9585c93/src/main/java/eu/midnightdust/blur/mixin/MixinOptions.java) · [26.3 Fabric](https://github.com/Motschen/Blur/blob/7f57397e5dd2c00d3a129bfcb4cd0bb3c9585c93/versions/26.3-fabric/gradle.properties) | MIT，同版 Fabric 支持。参考原版半径随进度变化的方案。Appearance 只设置当前 GUI 帧的渲染状态，未引入上游 Mixin、配置库或其他依赖。 |
+
+参考 Apple HIG [Materials](https://developer.apple.com/design/human-interface-guidelines/materials) 和 [Sidebars](https://developer.apple.com/design/human-interface-guidelines/sidebars)。settings 目录的图标与九宫格遮罩由本项目用几何路径绘制。字体、GUI 图集和六遍横纵盒式模糊使用玩家本机 Minecraft 26.3 运行资源。既有导航预览沿用上文 0.5.0 来源。
