@@ -173,7 +173,6 @@ public final class HudMenuScreen extends Panel {
                         case "speed","mask" -> entry.id();
                         case "plots" -> "leaf";
                         case "quicknav" -> "compass";
-                        case "puzzle" -> "bolt";
                         default -> "grid";
                     };
                     int tint=switch(entry.id()) {
@@ -361,7 +360,7 @@ public final class HudMenuScreen extends Panel {
         if (!compact) glass.round(g,x+4,y+4,left-4,h-8,0x12ffffff);
         glass.icon(g,"mask",x+11,y+8,15,15,accent());
         text(g,"U0addons",x+31,y+12,WHITE);
-        if (mx>=x && mx<x+90 && my>=y && my<top) hint("0.6.0  ·  "+menu.getTranslatedKeyMessage().getString()+" 打开  / 搜索");
+        if (mx>=x && mx<x+90 && my>=y && my<top) hint("0.6.1  ·  "+menu.getTranslatedKeyMessage().getString()+" 打开  / 搜索");
         for (int i=0;i<listIndex;i++) {
             var widget=(AbstractWidget)children().get(i);
             widget.extractRenderState(g,mx,my,delta);

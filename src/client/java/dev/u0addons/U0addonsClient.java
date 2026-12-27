@@ -3,7 +3,6 @@ package dev.u0addons;
 import dev.u0addons.config.ConfigStore;
 import dev.u0addons.hud.HudEditorScreen;
 import dev.u0addons.module.ModuleRegistry;
-import dev.u0addons.puzzle.NaPuzzleFeature;
 import dev.u0addons.ui.HudMenuScreen;
 import net.fabricmc.loader.api.FabricLoader;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
@@ -24,9 +23,7 @@ public final class U0addonsClient implements ClientModInitializer {
     public void onInitializeClient() {
         var loader = FabricLoader.getInstance();
         var config = new ConfigStore(loader.getConfigDir().resolve("u0addons-hud.properties"));
-        String na = loader.getModContainer("noammaddons")
-            .map(mod -> mod.getMetadata().getVersion().getFriendlyString()).orElse("");
-        var modules = new ModuleRegistry(config, NaPuzzleFeature.create(config, na));
+        var modules = new ModuleRegistry(config);
         dev.u0addons.feature.skyblock.LocationFeed.register();
         dev.u0addons.feature.skyblock.StatusDisplay.register(modules);
         dev.u0addons.feature.skyblock.GardenPlots.register(modules);

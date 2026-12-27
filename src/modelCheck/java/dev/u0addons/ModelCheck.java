@@ -16,7 +16,6 @@ public final class ModelCheck {
     }
 
     public static void main(String[] args) throws Exception {
-        dev.u0addons.puzzle.PuzzleChecks.run();
         dev.u0addons.ui.AppearanceChecks.run();
         require(SkyBlock.matches("mc.hypixel.net:25565",null,"§aSKYBLOCK",()->false),"direct");
         require(SkyBlock.matches("relay.example","Hypixel BungeeCord","SKYBLOCK CO-OP",()->false),"relay brand");
@@ -112,27 +111,6 @@ public final class ModelCheck {
             require(restoredNav.size()==300 && restoredNav.stream().map(i->i.id).distinct().count()==300
                 && restoredNav.get(200).id.equals(custom.get(200).id),"large layout IDs");
             require(NavItem.load(new ConfigStore(file),false).get(4).icon.components.equals(defaults.get(4).icon.components),"profile preserved");
-            var isolated = new ConfigStore(dir.resolve("dev.properties"));
-            class TestFeature implements dev.u0addons.module.Feature {
-                int ticks, starts, stops, resets;
-                public List<dev.u0addons.config.Setting<?>> settings() { return List.of(); }
-                public List<dev.u0addons.hud.HudWidget> widgets() { return List.of(); }
-                public void tick() { ticks++; }
-                public void start() { starts++; }
-                public void stop() { stops++; }
-                public void clearWorld() { resets++; }
-            }
-            var feature = new TestFeature();
-            var dev = new ModuleRegistry(isolated, feature);
-            var puzzle = dev.entries().stream().filter(e -> e.id().equals("puzzle")).findFirst().orElseThrow();
-            dev.tick();
-            require(!puzzle.active() && feature.ticks==0 && dev.widgets().size()==5, "disabled on first use");
-            dev.toggle(puzzle);
-            dev.tick();
-            dev.clearWorld();
-            dev.toggle(puzzle);
-            dev.tick();
-            require(feature.starts==1 && feature.ticks==1 && feature.resets==1 && feature.stops==1,"tick lifecycle");
             var list=new ArrayList<>(modules.entries());
             Collections.reverse(list);
             var mask=list.stream().filter(e->e.id().equals("mask")).findFirst().orElseThrow();
@@ -172,7 +150,6 @@ public final class ModelCheck {
             require(!broken.save() && Files.readString(file).equals("bad=\\uZZZZ"),"damaged file");
             System.out.println("U0addons model checks passed");
         } finally {
-            Files.deleteIfExists(dir.resolve("dev.properties"));
             Files.deleteIfExists(file);
             Files.deleteIfExists(dir);
         }

@@ -4,6 +4,10 @@
 
 Minecraft 26.3 的 Fabric 客户端视觉模组，面向 Hypixel SkyBlock。安装时需同时安装 Fabric API 0.165.0+26.3。
 
+## [0.6.1 正式版](https://github.com/Am1cus/U0addons/releases/tag/v0.6.1)
+
+移除 Puzzle Skipped 水房提醒及其菜单项，构建和运行均无需 NoammAddons。升级时替换旧版 JAR 即可，原配置可继续使用。旧开关和收藏不会重新启用水房提醒。
+
 ## [0.6.0 正式版](https://github.com/Am1cus/U0addons/releases/tag/v0.6.0)
 
 进入世界按 **U → 外观**，可分别开关菜单动画和动态模糊，调整速度、模糊强度、不透明度和强调色。外观单独保存，恢复默认不会重置 HUD 配色。升级时移除旧版 U0addons JAR，保留原配置文件。
@@ -14,7 +18,7 @@ Minecraft 26.3 的 Fabric 客户端视觉模组，面向 Hypixel SkyBlock。安�
 
 ## [0.5.0 正式版](https://github.com/Am1cus/U0addons/releases/tag/v0.5.0)
 
-进入世界，按 **U → 导航**。Quick Navigation 和 Custom Buttons 分别开启，初始均关闭。非创造模式下，前者在 SkyBlock 容器显示上下各七个标签，后者仅在背包显示。无需安装 Skyblocker 或 NA。继续使用位置事件和中转侧栏识别。
+进入世界，按 **U → 导航**。Quick Navigation 和 Custom Buttons 分别开启，初始均关闭。非创造模式下，前者在 SkyBlock 容器显示上下各七个标签，后者仅在背包显示。无需安装 Skyblocker。继续使用位置事件和中转侧栏识别。
 
 - **快速导航**　点击预览中的标签，设置启用、双击、物品 ID、数量、组件、完整菜单标题正则、Tooltip（纯文字或 JSON）和一条以 / 开头的指令。Home、Garden、Hub、Dungeons Hub 默认在 1 秒内再点一次确认。单项和整组均可复位。
 - **自定义按钮**　添加后点名称编辑。选择图标或文字、偏移和尺寸，文字颜色用 #RRGGBB。点「应用」返回草稿，再点「保存」。列表支持复制、删除、排序、滚轮和滚动条。原版物品可填 minecraft:wheat，组件可填 []，也可搜索 SkyBlock 物品或填带 profile 的头颅组件。
@@ -36,17 +40,11 @@ Minecraft 26.3 的 Fabric 客户端视觉模组，面向 Hypixel SkyBlock。安�
 - 拖动标题移动，Shift + 右键标题复位，悬停标题查看侧栏地区。配方书展开或鼠标携物时隐藏。Tab 显示 `Plots:` 时每 3 秒更新虫害红框。
 - 优先读取已安装 skyblock-api 的档案 UUID，亦可在当前 Garden 手动输入 `/profileid`。已知档案写入 `config/u0addons/garden/<UUID>.properties`，否则只在本次 Garden 会话保留。不会自动发送档案查询。
 
-**升级提醒** 从早期只读测试版升级会保留 Garden 开关。点击会发送命令，关闭背包不清空队列，床按钮可能在传送后才执行。Hypixel 未明确认可这些操作、虫害提示或水房归因。实服发包对照未完成。见[验证记录](docs/0.4.0/verification.md)和[上游许可](THIRD_PARTY.md)。
-
-## Puzzle Skipped Detector
-
-0.3.0 已内置水房提醒。单独安装 [NoammAddons 1.3.7](https://github.com/Noamm9/NoammAddons/releases/tag/1.3.7) 的 26.3 构建和 Fabric Language Kotlin 1.14.2+kotlin.2.4.21 或兼容新版，按 **U → 地牢 → Puzzle Skipped → 启用**。未安装 NA 或版本不匹配时，此开关不可用，其他功能照常使用。
-
-检测器默认关闭。队友离开已清完的水房分支，或在水房连续采样满 5 秒后离开，且水房仍未完成时，显示本地聊天提醒。仅支持能关联到存活实体的队友。远距离、延迟及地图不完整会影响判定。Hypixel 未明确允许自动归因。详见[发布说明及风险](docs/0.3.0/release.md)。
+**升级提醒** 从早期只读测试版升级会保留 Garden 开关。点击会发送命令，关闭背包不清空队列，床按钮可能在传送后才执行。Hypixel 未明确认可这些操作或虫害提示。实服发包对照未完成。见[验证记录](docs/0.4.0/verification.md)和[上游许可](THIRD_PARTY.md)。
 
 ## HUD 菜单
 
-进入世界后按 U 打开菜单。可在「选项 → 控制 → 按键绑定 → U0addons」修改快捷键。单人游戏不暂停。按 / 搜索名称和说明，点星标收藏，窄屏用「列表」返回。Esc 逐层退出。其余四个地牢条目只有说明。
+进入世界后按 U 打开菜单。可在「选项 → 控制 → 按键绑定 → U0addons」修改快捷键。单人游戏不暂停。按 / 搜索名称和说明，点星标收藏，窄屏用「列表」返回。Esc 逐层退出。四个地牢条目只有说明。
 
 Current Mask 默认在所有世界显示自己的头盔图标和原版名称。空槽或隐藏 HUD 时不显示。可选图标、名称或两者，调整缩放、强调色和底色。色板支持输入 #RRGGBB。菜单使用钻石头盔作为样例。
 
@@ -65,11 +63,9 @@ Current Mask 默认在所有世界显示自己的头盔图标和原版名称。�
 ./gradlew runClient
 ```
 
-构建产物位于 `build/libs/u0addons-0.6.0.jar`。启动开发客户端后在 `run/logs/latest.log` 中搜索 `U0addons client initialized`。首次运行需下载游戏资源。
+构建产物位于 `build/libs/u0addons-0.6.1.jar`。启动开发客户端后在 `run/logs/latest.log` 中搜索 `U0addons client initialized`。首次运行需下载游戏资源。
 
 构建包含 `checkClientModel`，检查配置兼容、异常写入、收藏、占位项和多组件布局、属性解析、地块映射。测试类不打包。测试会故意构造写入失败及非法转义，相关两条警告为预期结果。
-
-首次构建会从 GitHub 获取 NA 1.3.7 的 26.3 legit 编译依赖并校验 SHA-256。也可用 `./gradlew clean build -PnaJar=/本地路径/NA.jar` 指定任一受支持的官方构建。NA 不随包分发，运行时需单独安装。见[0.3.0 验收](docs/0.3.0/verification.md)。
 
 ## 开发与审查
 

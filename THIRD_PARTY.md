@@ -23,15 +23,6 @@
 - 本地改动与新增依赖：
 - 审查记录链接、结论和日期：
 
-## 0.3.0 可选运行依赖
-
-[Noamm9 / NoammAddons 1.3.7](https://github.com/Noamm9/NoammAddons/releases/tag/1.3.7)，[CC0-1.0](https://github.com/Noamm9/NoammAddons/blob/8c11e4f0d6e33fe12cec7bbc55f852c343d69df8/LICENSE)。2026-12-13 核对 26.3 两个官方构建的接口及附件摘要。编译使用 clientCompileOnly，运行时由玩家单独安装 NA 及其依赖 Fabric Language Kotlin。未移植代码、数据或素材，不嵌入其 JAR。见[接口来源](docs/0.3.0/research.md)与[正式验收](docs/0.3.0/verification.md)。
-
-| 附件 | SHA-256 |
-| --- | --- |
-| NoammAddons-1.3.7-26.3-legit.jar | `708687918b14a46ad6673af45f375d2f3ee31c3abed4995ab6287272841c5d62` |
-| NoammAddons-1.3.7-26.3-cheat.jar | `0b70e1d24b5e8ff5a9dada68920cd633988e523ccb855673b8180dce95bd844b` |
-
 ## 0.4.0-dev · Skyblocker GUI
 
 2026-12-19 固定 [SkyblockerMod/Skyblocker](https://github.com/SkyblockerMod/Skyblocker) 6.12.0-beta.2，Minecraft 26.3，提交 `67c8eccaa6a63a6712470ea4f3626f93e45ec2b3`。依据[作者与许可声明](https://github.com/SkyblockerMod/Skyblocker/blob/67c8eccaa6a63a6712470ea4f3626f93e45ec2b3/src/main/resources/fabric.mod.json)及 [LGPL 正文](https://github.com/SkyblockerMod/Skyblocker/blob/67c8eccaa6a63a6712470ea4f3626f93e45ec2b3/LICENSE)按 LGPL-3.0-or-later 保留移植部分。JAR 的 META-INF/skyblocker 包含作者、贡献者、改动说明、LGPL 与 GPL 全文。所选仓库内 PNG 和 mcmeta 沿用仓库许可，未发现单独许可或额外 NOTICE。外部 NEU 资源、第三方兼容层和上游依赖均未复制。未执行上游构建。

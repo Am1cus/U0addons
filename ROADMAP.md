@@ -1,6 +1,6 @@
 # U0addons 开发路线图
 
-更新于 2026-12-13 · [问题追踪](ISSUES.md) · [开发约定](AGENTS.md)
+更新于 2026-12-27 · [问题追踪](ISSUES.md) · [开发约定](AGENTS.md)
 
 0.2.0 开发基线为 main 的 `04aa0ab`。0.2.0 已完成本地单人测试和发布复核。[GitHub Release](https://github.com/Am1cus/U0addons/releases/tag/v0.2.0)。详见[验收记录](docs/0.2.0/verification.md)。
 
@@ -99,3 +99,11 @@
 
 ## 0.6.0 · 设置菜单与外观
 - [x] 延续上方设置界面的设计、实现及单人验证。正式版仅调整版本标识，完成 clean build 和 JAR、源码包核验，见[正式版记录](docs/settings/verification.md)。
+
+## 0.6.0 后续 · 移除水房提醒
+
+- [x] 2026-12-27 移除 Puzzle Skipped 检测、聊天提示、菜单项及 NoammAddons 依赖，保留其他地牢条目。历史问题见 U0-010、U0-011。
+- [x] Java 25 离线构建和成品检查通过。旧开关和收藏无法恢复该模块，其他 HUD 配置保留。未进游戏实测。
+
+## 0.6.1 · 移除 Puzzle Skipped
+- [x] 2026-12-27 完成上述移除工作和版本更新，复用 U0-010、U0-011 的移除审查。正式 JAR 与配套源码 ZIP 通过验收，见[发布复核](ISSUES.md#v061)。
