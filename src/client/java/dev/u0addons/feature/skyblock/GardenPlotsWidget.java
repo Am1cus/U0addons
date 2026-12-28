@@ -34,8 +34,7 @@ final class GardenPlotsWidget {
     private final ItemStack[] items=new ItemStack[25];
     private final ItemStack[] customIconOptionsItems;
     private final ItemButtonWidget[] widgets;
-    private int editingSlotIcon=-1, revision=-1, left,top,grabX,grabY,pressed=-1;
-    private boolean dragging;
+    private int editingSlotIcon=-1, revision=-1, left,top,grabX,grabY,dragButton=-1;
     private float scale;
     private long lastTab;
 
@@ -97,7 +96,7 @@ final class GardenPlotsWidget {
     @SuppressWarnings("deprecation")
     void draw(GuiGraphicsExtractor graphics,int mx,int my,float a) {
         if (revision!=plots.book.revision) updatePlotItems();
-        if (!dragging) position();
+        if (dragButton<0) position();
         if (scale<=0) return;
         if (System.currentTimeMillis()-lastTab>3000) {
             lastTab=System.currentTimeMillis();
@@ -188,16 +187,15 @@ final class GardenPlotsWidget {
 
     private boolean title(int x,int y) { return x>4 && x<100 && y>4 && y<15; }
 
-    boolean click(MouseButtonEvent event) {
+    boolean click(MouseButtonEvent event,boolean alreadyPressed) {
         plots.refreshProfile();
         if (scale<=0 || revision!=plots.book.revision) return false;
         boolean right=event.button()==InputConstants.MOUSE_BUTTON_RIGHT;
         if (!right && event.button()!=InputConstants.MOUSE_BUTTON_LEFT) return false;
         int x=(int)Math.floor((event.x()-left)/scale),y=(int)Math.floor((event.y()-top)/scale);
         if (x<0 || y<0 || x>=104 || y>=132) return false;
-        if (pressed>=0) return true;
+        if (alreadyPressed) return true;
         if (title(x,y)) {
-            pressed=event.button();
             if (right && event.hasShiftDown()) {
                 plots.dx.reset();
                 plots.dy.reset();
@@ -206,13 +204,12 @@ final class GardenPlotsWidget {
             } else {
                 grabX=(int)event.x()-left;
                 grabY=(int)event.y()-top;
-                dragging=true;
+                dragButton=event.button();
             }
             return true;
         }
         if (!right) for (var widget:widgets) {
             if (widget.mouseClicked(new MouseButtonEvent(x,y,event.buttonInfo()),false)) {
-                pressed=event.button();
                 return true;
             }
         }
@@ -226,28 +223,20 @@ final class GardenPlotsWidget {
         else if (right && slot!=12) editingSlotIcon=slot;
         else if (right) return false;
         else plots.action("plottp "+(slot==12?"barn":plots.book.get(slot).name()),true);
-        pressed=event.button();
         return true;
     }
 
-    boolean drag(MouseButtonEvent event) {
-        if (pressed!=event.button()) return false;
-        if (dragging) {
-            left=Math.clamp((int)event.x()-grabX,0,edge()-Math.round(104*scale));
-            top=Math.clamp((int)event.y()-grabY,0,screen.height-Math.round(132*scale));
-        }
-        return true;
+    void drag(MouseButtonEvent event) {
+        if (dragButton!=event.button()) return;
+        left=Math.clamp((int)event.x()-grabX,0,edge()-Math.round(104*scale));
+        top=Math.clamp((int)event.y()-grabY,0,screen.height-Math.round(132*scale));
     }
 
-    boolean release(MouseButtonEvent event) {
-        if (pressed!=event.button()) return false;
-        pressed=-1;
-        if (dragging) {
-            dragging=false;
-            plots.dx.set(edge()-Math.round(104*scale)-left);
-            plots.dy.set(top-baseY());
-            plots.config.save();
-        }
-        return true;
+    void release(MouseButtonEvent event) {
+        if (dragButton!=event.button()) return;
+        dragButton=-1;
+        plots.dx.set(edge()-Math.round(104*scale)-left);
+        plots.dy.set(top-baseY());
+        plots.config.save();
     }
 }

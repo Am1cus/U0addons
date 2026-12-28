@@ -3,6 +3,7 @@
 package dev.u0addons.feature.nav;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import dev.u0addons.feature.container.ContainerClicks;
 import dev.u0addons.config.Setting;
 import dev.u0addons.feature.skyblock.*;
 import dev.u0addons.hud.HudWidget;
@@ -84,8 +85,16 @@ public final class Navigation implements Feature {
             if (!entry(m,"quicknav").active() && !entry(m,"buttons").active()) return;
             var session=previous!=null && previous.screen==menu ? previous : new Session(menu,m);
             current=session;
-            ScreenEvents.remove(screen).register(s->{ if (current==session) current=null; });
-            ScreenMouseEvents.allowMouseClick(screen).register((s,e)->!session.click(e));
+            var clicks=((ContainerClicks.Host)menu).u0addons$clicks();
+            ScreenEvents.remove(screen).register(s->{
+                clicks.clear();
+                if (current==session) current=null;
+            });
+            ScreenMouseEvents.allowMouseClick(screen).register((s,e)->{
+                if (!session.click(e)) return true;
+                if (client.gui.screen()==s) clicks.overlayClick();
+                return false;
+            });
             ScreenMouseEvents.allowMouseDrag(screen).register((s,e,x,y)->!session.pressed.contains(e.button()));
             ScreenMouseEvents.allowMouseRelease(screen).register((s,e)->!session.pressed.remove(e.button()));
         });

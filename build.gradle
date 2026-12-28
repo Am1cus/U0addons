@@ -3,7 +3,7 @@ plugins {
 }
 
 group = 'dev.u0addons'
-version = '0.6.1'
+version = '0.6.2'
 
 loom {
     splitEnvironmentSourceSets()

@@ -211,3 +211,39 @@ U0-028、U0-029 已解决。用户确认 HMCL 更新后无问题，安装包哈�
 复用上方 U0-010、U0-011 移除审查。独立 Agent review 复核 Gradle、菜单提示、NOTICE 和 README 版本增量通过，无新增交互或发包路径。Java 25 离线 clean build、模型和成品测试通过，JAR 元数据和菜单为 0.6.1，已核对 NEU-LICENSE、Skyblocker 许可及 NOTICE。清理空目录后单独重打源码 ZIP，逐文件核对与工作区一致。未进游戏或实服抓包。
 
 复核 [Hypixel 模组指南](https://support.hypixel.net/hc/en-us/articles/6472550754962-Hypixel-Allowed-Modifications) 和 [SkyBlock 规则](https://support.hypixel.net/hc/en-us/articles/4508088842898-Hypixel-SkyBlock-Rules)。本版删除水房归因，版本提示仅在本地设置界面可见。既有导航、Garden 快捷指令风险沿用原披露。
+
+### 2026-12-27 · 0.6.1 多 Agent 发包检查
+
+检查版本为 `e25ea12`，HMCL 安装包与本地发布包逐字节一致。review 检查事件、Mixin 和原版调用，nav_packets 检查导航，garden_packets 检查花园和共享队列。主审另核对 Minecraft 26.3 和实际安装的 Fabric API 0.170.0 中 screen-api 5.2.8 的相关字节码。仅检查代码，未启动游戏、联网发指令或抓包。下列问题均未修改实现。
+
+单次有效点击预期至多提交一条命令。未见重复注册、长按重发或同一队列项发两次。Fabric 在第一个拒绝继续的点击监听处返回，原版同次按下也被跳过。导航仅处理第一个命中，确认按钮与普通按钮共用单控件一秒冷却。可选关屏经原版 closeContainer 发送独立的关闭包。设置预览、HUD 与渲染 Mixin 未见发包路径。
+
+#### U0-033 · 跨控件点击可能触发原版槽位双击（源码已解决）
+
+2026-12-27，0.6.1。[导航](src/client/java/dev/u0addons/feature/nav/Navigation.java#L178)和[花园](src/client/java/dev/u0addons/feature/skyblock/GardenPlots.java#L156)消费按下后，Fabric MouseHandlerMixin 返回 true。MouseHandler.onButton（239–329）更新上次点击的时间、界面和按键，容器却跳过了 lastClickSlot 更新。
+
+同一背包中左击普通空槽 A，等超过 250 ms，左击并松开花园标题或需要确认的导航按钮首击，再于该次按下后不足 250 ms 左击并松开 A。AbstractContainerScreen.mouseClicked（63–85、292–305、382–385）可将上一次槽位和这一次双击计时拼在一起。按下走 PICKUP，松开时双击分支（64–241）先于 skipNextRelease 检查，可再走 PICKUP_ALL。MultiPlayerGameMode.handleContainerInput（227–256）会发送容器点击包。建议优先隔离被消费点击与原版槽位双击状态，保留原版真实双击。验收时分别核对上述序列和直接双击 A 的包类型与次数。
+
+#### U0-034 · 花园按键松开可能传给原版（源码已解决）
+
+2026-12-27，0.6.1。与 U0-025 的导航多键处理相关。[花园面板](src/client/java/dev/u0addons/feature/skyblock/GardenPlotsWidget.java#L198)只保存一个 pressed，已按住时第二键按下被消费，松开时第 243 行却不能匹配。另一个入口是按住期间缩放窗口，[AFTER_INIT](src/client/java/dev/u0addons/feature/skyblock/GardenPlots.java#L151) 会重建面板并丢失按键。普通空手松开不必然发包，若仍有双击、拖分或携物状态，原版可能处理额外槽位动作。建议参照导航按键集合，在同屏重建时保留配对状态，核对交替按键和缩放下的松开事件。
+
+#### U0-017 / U0-025 · 连点和排队行为补充
+
+[PlotCommands](src/client/java/dev/u0addons/feature/skyblock/PlotCommands.java#L18) 与同版 Skyblocker MessageScheduler 一样按顺序限速，花园和导航在本项目共用队列。发送前移除队首，间隔严格大于 200 ms，无同名合并、过期时间或长度上限。安装包离线检查使用内存回调，单次提交加 2,000 次 tick 仅调用一次；相隔 50 ms 提交两次 plottp barn 后再提交 ah，在模拟 0、201、402 ms 依次回调。花园沿用原有跨屏行为，[有效性检查](src/client/java/dev/u0addons/feature/skyblock/GardenPlots.java#L120)只复核世界、区域和档案，关背包后仍可能执行先前点击的 setspawn。此项涉及多次独立输入，未判定为单击重发。
+
+### 2026-12-27 · U0-033、U0-034 修复复核
+
+基于 0.6.1 `e25ea12`，本地未提交。保留原有 Skyblocker 按钮确认、冷却和命令队列。以下改动处理 U0addons 使用 Fabric 事件接管点击产生的状态差异，未引入新信息或交互入口。
+
+- U0-033 从待验证转为源码已解决。[ContainerClickMixin](src/client/java/dev/u0addons/mixin/ContainerClickMixin.java) 把 [ContainerClicks](src/client/java/dev/u0addons/feature/container/ContainerClicks.java) 绑定到每个容器界面。导航或花园接管按下时标记一次，下一次进入槽位判定即清除。原版控件先处理，后续双击保持原有行为。核对 Minecraft 26.3 及编译产物，mouseClicked 中 getHoveredSlot 仅有一个调用点（偏移 56），在读取双击参数（局部变量 2，偏移 71）之前。注入数量限定一次。
+- U0-034 从待验证转为源码已解决。花园按键集合随界面保留。第二键不再触发花园操作，已接管按键的拖动和松开不因隐藏或同屏缩放而传给原版。只有开始拖动标题的按键可以保存位置。缩放重建时取消未完成的标题拖动，保留对松开的处理。
+- 独立审查 review 核对 Mixin，garden_packets 核对花园，nav_packets 核对导航和事件顺序。nav_packets 指出同步关屏后可能再次写入旧状态。已改为点击处理后仍在原界面才记录，关屏仍消费当次事件。后两名 Agent 增量复核通过。预期新增出站包为零，未发现新发包路径。
+- Java 25 执行 `./gradlew --offline checkClientModel` 通过，覆盖正常双击、跨控件连续点击、慢速回点、双键两种释放顺序、重复按下、跨屏隔离和清理。字节码检查确认两个 Fabric 入口均先处理点击、核对当前界面，再写入状态。缩放和同步关屏按调用路径静态核对。按用户要求未启动游戏，未运行时加载 Mixin 或抓包。
+
+<a id="v062"></a>
+### 2026-12-28 · 0.6.2 发布复核
+
+复用 U0-033 和 U0-034 的独立审查与增量复核。独立 Agent review 确认 Gradle、菜单提示、NOTICE 和 README 同步至 0.6.2，无新增发包入口。Java 25 离线 clean build、模型测试和成品注册检查通过。正式 JAR 中 ContainerClickMixin 注册一次，包含对应状态类和界面类，许可、NOTICE 与配套源码 ZIP 文件名一致。源码包与工作区逐文件核对通过。未启动游戏或抓包。
+
+复核 [Hypixel 模组指南](https://support.hypixel.net/hc/en-us/articles/6472550754962-Hypixel-Allowed-Modifications)和 [SkyBlock 规则](https://support.hypixel.net/hc/en-us/articles/4508088842898-Hypixel-SkyBlock-Rules)。本版仅修复现有界面接管的点击和松开事件，未新增自动操作，导航和 Garden 的手动指令沿用已有风险说明。

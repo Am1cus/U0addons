@@ -3,6 +3,7 @@
 // Left-hand layout, passive profile discovery, session-scoped command queue.
 package dev.u0addons.feature.skyblock;
 
+import dev.u0addons.feature.container.ContainerClicks;
 import dev.u0addons.config.*;
 import dev.u0addons.hud.HudWidget;
 import dev.u0addons.mixin.TabAccess;
@@ -148,16 +149,29 @@ public final class GardenPlots implements Feature {
                 });
                 return;
             }
-            if (!(screen instanceof InventoryScreen inventory) || !entry.active()) return;
+            if (!(screen instanceof InventoryScreen inventory)) return;
+            var clicks=((ContainerClicks.Host)inventory).u0addons$clicks();
+            if (!entry.active() && !clicks.gardenPressed()) return;
             var panel=new GardenPlotsWidget(plots,inventory);
+            ScreenEvents.remove(screen).register(s->clicks.clear());
             ScreenEvents.afterExtract(screen).register((s,g,mx,my,delta)->{
                 if (entry.active() && visible(client)) panel.draw(g,mx,my,delta);
             });
-            ScreenMouseEvents.allowMouseClick(screen).register((s,event)->
-                !entry.active() || !visible(client) || !panel.click(event));
-            ScreenMouseEvents.allowMouseDrag(screen).register((s,event,x,y)->
-                !entry.active() || !visible(client) || !panel.drag(event));
-            ScreenMouseEvents.allowMouseRelease(screen).register((s,event)->!panel.release(event));
+            ScreenMouseEvents.allowMouseClick(screen).register((s,event)->{
+                if (!entry.active() || !visible(client) || !panel.click(event,clicks.gardenPressed())) return true;
+                if (client.gui.screen()==s) clicks.gardenClick(event.button());
+                return false;
+            });
+            ScreenMouseEvents.allowMouseDrag(screen).register((s,event,x,y)->{
+                if (!clicks.gardenHeld(event.button())) return true;
+                if (entry.active() && visible(client)) panel.drag(event);
+                return false;
+            });
+            ScreenMouseEvents.allowMouseRelease(screen).register((s,event)->{
+                if (!clicks.releaseGarden(event.button())) return true;
+                panel.release(event);
+                return false;
+            });
         });
     }
 

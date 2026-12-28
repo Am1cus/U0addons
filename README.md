@@ -4,6 +4,10 @@
 
 Minecraft 26.3 的 Fabric 客户端视觉模组，面向 Hypixel SkyBlock。安装时需同时安装 Fabric API 0.165.0+26.3。
 
+## [0.6.2 正式版](https://github.com/Am1cus/U0addons/releases/tag/v0.6.2)
+
+修复快速导航、自定义按钮和 Garden 面板点击后，原版背包可能把下一次槽位点击误判为双击的问题。Garden 现在分别追踪左右键，缩放窗口后也会接住已按下的键对应的松开事件。缩放会取消尚未完成的标题拖动。升级时替换旧版 JAR，保留原配置即可。
+
 ## [0.6.1 正式版](https://github.com/Am1cus/U0addons/releases/tag/v0.6.1)
 
 移除 Puzzle Skipped 水房提醒及其菜单项，构建和运行均无需 NoammAddons。升级时替换旧版 JAR 即可，原配置可继续使用。旧开关和收藏不会重新启用水房提醒。
@@ -63,7 +67,7 @@ Current Mask 默认在所有世界显示自己的头盔图标和原版名称。�
 ./gradlew runClient
 ```
 
-构建产物位于 `build/libs/u0addons-0.6.1.jar`。启动开发客户端后在 `run/logs/latest.log` 中搜索 `U0addons client initialized`。首次运行需下载游戏资源。
+构建产物位于 `build/libs/u0addons-0.6.2.jar`。启动开发客户端后在 `run/logs/latest.log` 中搜索 `U0addons client initialized`。首次运行需下载游戏资源。
 
 构建包含 `checkClientModel`，检查配置兼容、异常写入、收藏、占位项和多组件布局、属性解析、地块映射。测试类不打包。测试会故意构造写入失败及非法转义，相关两条警告为预期结果。
 

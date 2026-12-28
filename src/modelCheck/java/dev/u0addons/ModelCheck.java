@@ -1,6 +1,8 @@
 package dev.u0addons;
 
 import dev.u0addons.config.ConfigStore;
+import dev.u0addons.feature.container.ContainerClicks;
+import com.mojang.blaze3d.platform.InputConstants;
 import dev.u0addons.feature.skyblock.*;
 import dev.u0addons.feature.nav.NavItem;
 import dev.u0addons.feature.nav.Navigation.Box;
@@ -15,7 +17,34 @@ public final class ModelCheck {
         if (!result) throw new AssertionError(name);
     }
 
+    private static void containerClicks() {
+        int left=InputConstants.MOUSE_BUTTON_LEFT, right=InputConstants.MOUSE_BUTTON_RIGHT;
+        var clicks=new ContainerClicks();
+        require(clicks.slotDoubleClick(true),"vanilla double click");
+        clicks.overlayClick();
+        clicks.overlayClick();
+        require(!clicks.slotDoubleClick(true) && clicks.slotDoubleClick(true),"break only the first pair");
+        clicks.overlayClick();
+        require(!clicks.slotDoubleClick(false) && clicks.slotDoubleClick(true),"slow return then normal double click");
+
+        for (int first:new int[]{left,right}) {
+            clicks.gardenClick(right);
+            clicks.gardenClick(left);
+            clicks.gardenClick(left);
+            int second=first==left?right:left;
+            require(clicks.releaseGarden(first) && !clicks.releaseGarden(first),"one release per press");
+            require(clicks.gardenPressed() && clicks.gardenHeld(second),"retain the other button");
+            require(clicks.releaseGarden(second) && !clicks.gardenPressed(),"all buttons released");
+            require(!clicks.slotDoubleClick(true) && clicks.slotDoubleClick(true),"garden breaks one pair");
+        }
+        clicks.gardenClick(left);
+        require(!new ContainerClicks().releaseGarden(left),"different screen");
+        clicks.clear();
+        require(!clicks.releaseGarden(left) && clicks.slotDoubleClick(true),"screen removed");
+    }
+
     public static void main(String[] args) throws Exception {
+        containerClicks();
         dev.u0addons.ui.AppearanceChecks.run();
         require(SkyBlock.matches("mc.hypixel.net:25565",null,"§aSKYBLOCK",()->false),"direct");
         require(SkyBlock.matches("relay.example","Hypixel BungeeCord","SKYBLOCK CO-OP",()->false),"relay brand");
